@@ -5,14 +5,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Copy,
   Check,
-  Cpu,
   Award,
   ChevronRight,
   ChevronLeft,
   X,
   BookOpen,
   ArrowUpRight,
-  Radio,
   TrendingUp,
   ExternalLink,
   FileText
@@ -25,7 +23,7 @@ import { sanitizeHref } from '@/lib/sanitize';
 
 const padNum = (n) => String(n).padStart(2, '0');
 
-export default function Research({ researchPapers: propPapers = [] }) {
+export default function Research({ researchPapers: propPapers = [], headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const researchPapers = (syncedData?.researchPapers && syncedData.researchPapers.length > 0)
     ? syncedData.researchPapers
@@ -145,6 +143,7 @@ export default function Research({ researchPapers: propPapers = [] }) {
           category="AI Research"
           title="Research &"
           highlight="Publications"
+          headingAs={headingAs}
         />
 
         {/* MAIN SLIDE PRESENTATION */}
@@ -186,26 +185,19 @@ export default function Research({ researchPapers: propPapers = [] }) {
 
                   {/* Header Bar */}
                   <div className="flex items-center justify-between gap-2 pb-2 sm:pb-3" style={{ borderBottom: '1px solid var(--color-border)' }}>
-                    <div className="flex items-center gap-2 flex-wrap min-w-0">
-                      <span
-                        className="text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-sm truncate max-w-[220px] sm:max-w-xs"
-                        style={{
-                          background: 'var(--color-surface-2)',
-                          color: 'var(--color-accent)',
-                          border: '1px solid var(--color-border)',
-                        }}
-                      >
-                        <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span className="truncate">{shortVenue}</span>
-                      </span>
-                    </div>
+                    <span
+                      className="text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 truncate max-w-[240px] sm:max-w-xs"
+                      style={{ color: 'var(--color-accent)' }}
+                    >
+                      <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate">{shortVenue}</span>
+                    </span>
 
                     <span
-                      className="text-[11px] sm:text-xs font-mono font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 flex-shrink-0"
-                      style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}
+                      className="text-[11px] sm:text-xs font-mono font-bold flex-shrink-0"
+                      style={{ color: 'var(--color-text-muted)' }}
                     >
-                      <Radio className="w-3 h-3 sm:w-3.5 sm:h-3.5" style={{ color: 'var(--color-accent)' }} />
-                      <span>{padNum(currentIndex + 1)} / {padNum(total)}</span>
+                      {padNum(currentIndex + 1)} / {padNum(total)}
                     </span>
                   </div>
 
@@ -227,50 +219,35 @@ export default function Research({ researchPapers: propPapers = [] }) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      {currentPaper.domain && (
-                        <span
-                          className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm"
-                          style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}
-                        >
-                          <BookOpen className="w-3 h-3" />
-                          <span>{currentPaper.domain}</span>
-                        </span>
-                      )}
-                      {currentPaper.mlTech && (
-                        <span
-                          className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-sm"
-                          style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}
-                        >
-                          <Cpu className="w-3 h-3" />
-                          <span>{currentPaper.mlTech}</span>
-                        </span>
-                      )}
-                    </div>
+                    {(currentPaper.domain || currentPaper.mlTech) && (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-[11px] font-mono" style={{ color: 'var(--color-accent)' }}>
+                        {currentPaper.domain && <span className="font-semibold">{currentPaper.domain}</span>}
+                        {currentPaper.domain && currentPaper.mlTech && (
+                          <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                        )}
+                        {currentPaper.mlTech && <span style={{ color: 'var(--color-text-muted)' }}>{currentPaper.mlTech}</span>}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Abstract Excerpt Box */}
+                  {/* Abstract Excerpt */}
                   <div
-                    className="p-2.5 sm:p-3 rounded-xl space-y-0.5"
-                    style={{
-                      background: 'var(--color-surface-2)',
-                      border: '1px solid var(--color-border)',
-                      borderLeft: '3px solid var(--color-accent)',
-                    }}
+                    className="pl-3 space-y-1"
+                    style={{ borderLeft: '2px solid var(--color-accent)' }}
                   >
-                    <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
-                      [ABSTRACT]
+                    <span className="text-[10px] font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
+                      Abstract
                     </span>
                     <p className="text-[11px] sm:text-xs leading-relaxed font-sans line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>
                       {currentPaper.abstract}
                     </p>
                   </div>
 
-                  {/* Benchmark Telemetry */}
+                  {/* Benchmark Metrics */}
                   {currentPaper.metrics && (
                     <div
-                      className="p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-inner border"
-                      style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}
+                      className="pt-2 border-t flex items-center justify-between gap-2"
+                      style={{ borderColor: 'var(--color-border)' }}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <Award className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
@@ -370,23 +347,13 @@ export default function Research({ researchPapers: propPapers = [] }) {
                   type="button"
                   onClick={() => handleSelectIndex(idx)}
                   aria-label={`Go to publication ${idx + 1}`}
-                  className={`transition-all duration-300 rounded-full cursor-pointer relative touch-target-exempt ${
-                    isActive ? 'w-8 h-3' : 'w-2.5 h-2.5 hover:opacity-80'
+                  className={`transition-all duration-300 rounded-full cursor-pointer touch-target-exempt ${
+                    isActive ? 'w-6 h-1.5' : 'w-1.5 h-1.5 hover:opacity-80'
                   }`}
                   style={{
                     backgroundColor: isActive ? 'var(--color-accent)' : 'var(--color-border-strong)',
-                    boxShadow: isActive ? '0 0 10px var(--color-accent-glow)' : 'none',
                   }}
-                >
-                  {isActive && (
-                    <span
-                      className="absolute inset-0 flex items-center justify-center text-[8px] font-bold font-mono"
-                      style={{ color: 'var(--color-accent-contrast)' }}
-                    >
-                      {padNum(idx + 1)}
-                    </span>
-                  )}
-                </button>
+                />
               );
             })}
           </div>
@@ -435,47 +402,49 @@ export default function Research({ researchPapers: propPapers = [] }) {
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex flex-wrap items-center gap-2 pr-10">
-              <span className="text-xs px-3 py-1 rounded-full font-bold shadow-sm" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
-                Track: {inspectedPaper.domain || 'AI Research'}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pr-10 text-xs font-mono">
+              <span className="font-bold uppercase tracking-wider" style={{ color: 'var(--color-accent)' }}>
+                {inspectedPaper.domain || 'AI Research'}
               </span>
-              <span className="text-xs px-3 py-1 rounded-full font-bold shadow-sm" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
-                ML Tech: {inspectedPaper.mlTech || 'Deep Learning'}
+              <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+              <span style={{ color: 'var(--color-text)' }}>
+                {inspectedPaper.mlTech || 'Deep Learning'}
               </span>
               {inspectedPaper.hardware && (
-                <span className="text-xs font-mono px-2 py-0.5" style={{ color: 'var(--color-text-muted)' }}>
-                  Target: {inspectedPaper.hardware}
-                </span>
+                <>
+                  <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                  <span style={{ color: 'var(--color-text-muted)' }}>
+                    Target: {inspectedPaper.hardware}
+                  </span>
+                </>
               )}
             </div>
 
-            <h2 className="text-xl font-bold leading-snug font-sans pt-1" style={{ color: 'var(--color-text)' }}>
+            <h2 className="text-xl font-bold leading-snug font-sans pt-0.5" style={{ color: 'var(--color-text)' }}>
               {inspectedPaper.title}
             </h2>
 
-            <div className="p-3.5 rounded-xl space-y-1 shadow-sm" style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
-              <span className="text-xs font-bold block" style={{ color: 'var(--color-accent)' }}>PUBLISHED VENUE:</span>
-              <p className="text-xs font-bold font-sans" style={{ color: 'var(--color-text)' }}>
-                {inspectedPaper.venue} ({inspectedPaper.year || '2024'})
-              </p>
-            </div>
+            {inspectedPaper.venue && (
+              <div className="text-xs font-sans flex items-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
+                <span className="font-mono text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--color-accent)' }}>Venue:</span>
+                <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                  {inspectedPaper.venue} ({inspectedPaper.year || '2024'})
+                </span>
+              </div>
+            )}
 
             <div
-              className="p-4 rounded-2xl space-y-2 shadow-sm"
-              style={{
-                background: 'var(--color-surface-2)',
-                border: '1px solid var(--color-border)',
-                borderLeft: '4px solid var(--color-accent)',
-              }}
+              className="pl-3.5 space-y-1.5"
+              style={{ borderLeft: '2px solid var(--color-accent)' }}
             >
-              <span className="text-xs font-bold block" style={{ color: 'var(--color-accent)' }}>COMPLETE ABSTRACT:</span>
+              <span className="text-[11px] font-mono uppercase tracking-wider font-bold block" style={{ color: 'var(--color-accent)' }}>Abstract</span>
               <p className="text-xs leading-relaxed font-sans" style={{ color: 'var(--color-text-muted)' }}>
                 {inspectedPaper.abstract}
               </p>
             </div>
 
             {inspectedPaper.metrics && (
-              <div className="p-3 rounded-xl text-xs flex items-center justify-between gap-2 shadow-inner" style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
+              <div className="pt-2.5 border-t text-xs flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--color-border)' }}>
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
                   <span className="font-bold" style={{ color: 'var(--color-accent)' }}>{inspectedPaper.metrics}</span>

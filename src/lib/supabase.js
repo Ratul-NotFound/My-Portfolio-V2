@@ -43,11 +43,14 @@ export async function getSupabaseClient() {
   supabaseInitPromise = (async () => {
     try {
       const { createClient } = await import('@supabase/supabase-js');
+      const isBrowser = typeof window !== 'undefined';
+      const hasNativeWs = typeof WebSocket !== 'undefined';
       supabaseInstance = createClient(supabaseUrl, supabaseAnonKey, {
         auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-        }
+          persistSession: isBrowser,
+          autoRefreshToken: isBrowser,
+        },
+        ...(!hasNativeWs ? { realtime: { transport: function NoopTransport() {} } } : {}),
       });
       return supabaseInstance;
     } catch (error) {

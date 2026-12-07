@@ -1,7 +1,7 @@
 'use client';
 
 export default function ScrollVelocity({
-  text = "FULL-STACK DEVELOPER // AI & AUTOMATION // CLOUD & WEB PLATFORMS // DIU LEADER // NEXT.JS //",
+  text = "FULL-STACK DEVELOPER · AI & AUTOMATION · CLOUD & WEB PLATFORMS · DIU LEADER · NEXT.JS ·",
   className = ""
 }) {
   const repeated = `${text}   ${text}   ${text}   ${text}   `;

@@ -1,8 +1,9 @@
 'use client';
 import { useReveal } from '@/hooks/useReveal';
 
-export default function SectionHeader({ number = '01', category = '', title = '', highlight = '' }) {
+export default function SectionHeader({ number = '01', category = '', title = '', highlight = '', headingAs = 'h2' }) {
   const [ref, inView] = useReveal({ threshold: 0.08, rootMargin: '40px' });
+  const HeadingTag = headingAs === 'h1' ? 'h1' : 'h2';
 
   return (
     <div
@@ -15,30 +16,24 @@ export default function SectionHeader({ number = '01', category = '', title = ''
         paddingTop: 'var(--gap-sm)',
       }}
     >
-      {/* Category Pill */}
+      {/* Architectural Index Eyebrow */}
       <div
-        className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full font-mono glass-panel"
-        style={{
-          fontSize: 'var(--text-xs)',
-          border: '1px solid var(--color-border-strong)',
-          boxShadow: '0 0 20px var(--color-accent-glow)',
-        }}
+        className="inline-flex items-center justify-center gap-2.5 font-mono mb-2.5"
+        style={{ fontSize: 'var(--text-xs)' }}
       >
-        <span style={{ color: 'var(--color-accent)', fontWeight: 700 }}>{number} {"//"}</span>
-        <span style={{ color: 'var(--color-text)', fontWeight: 600 }} className="uppercase tracking-wider">
+        <span style={{ color: 'var(--color-accent)', fontWeight: 700 }}>{number}</span>
+        <span
+          aria-hidden="true"
+          className="w-5 h-[1px]"
+          style={{ backgroundColor: 'var(--color-border-accent)' }}
+        />
+        <span style={{ color: 'var(--color-text-muted)', fontWeight: 600 }} className="uppercase tracking-[0.2em]">
           {category}
         </span>
       </div>
 
-      {/* Separator line */}
-      <div className="flex items-center justify-center gap-3" style={{ padding: 'clamp(0.35rem, 0.6vw, 0.65rem) 0' }}>
-        <div className="h-[1px]" style={{ width: 'clamp(3rem, 8vw, 7rem)', background: 'linear-gradient(to right, transparent, var(--color-accent))' }} />
-        <div className="h-1.5 w-1.5 rounded-full shadow-sm" style={{ backgroundColor: 'var(--color-accent)', boxShadow: '0 0 8px var(--color-accent)' }} />
-        <div className="h-[1px]" style={{ width: 'clamp(3rem, 8vw, 7rem)', background: 'linear-gradient(to left, transparent, var(--color-accent))' }} />
-      </div>
-
       {/* Main Title */}
-      <h2
+      <HeadingTag
         className="font-black tracking-tight leading-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-5xl)' }}
       >
@@ -48,7 +43,7 @@ export default function SectionHeader({ number = '01', category = '', title = ''
             {highlight}
           </span>
         )}
-      </h2>
+      </HeadingTag>
     </div>
   );
 }

@@ -84,10 +84,10 @@ export default function Footer({ personInfo: propPersonInfo = {} }) {
               {tagline}
             </p>
             <div
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap max-w-full"
-              style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border-accent)', color: 'var(--color-accent)' }}
+              className="inline-flex items-center gap-2 text-[11px] font-semibold whitespace-nowrap max-w-full"
+              style={{ color: 'var(--color-accent)' }}
             >
-              <span className="w-2 h-2 rounded-full animate-pulse flex-shrink-0" style={{ backgroundColor: 'var(--color-accent)' }} />
+              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-emerald-500" />
               <span className="truncate">{status}</span>
             </div>
           </div>
@@ -118,8 +118,8 @@ export default function Footer({ personInfo: propPersonInfo = {} }) {
                 LOCAL TIME (DHAKA, BST)
               </span>
               <div
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold"
-                style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
+                className="inline-flex items-center gap-2 text-xs font-bold"
+                style={{ color: 'var(--color-text)' }}
               >
                 <Clock className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
                 <span>{time}</span>
@@ -145,14 +145,14 @@ export default function Footer({ personInfo: propPersonInfo = {} }) {
           <div>
             &copy; {year} {name}. All rights reserved.
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <a
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Visit GitHub profile"
-              className="px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors hover:border-accent hover:text-accent"
-              style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+              style={{ color: 'var(--color-text-muted)' }}
             >
               <GithubIcon className="w-3.5 h-3.5 fill-current" />
               <span>GitHub</span>
@@ -162,8 +162,8 @@ export default function Footer({ personInfo: propPersonInfo = {} }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Visit LinkedIn profile"
-              className="px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors hover:border-accent hover:text-accent"
-              style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+              style={{ color: 'var(--color-text-muted)' }}
             >
               <LinkedinIcon className="w-3.5 h-3.5 fill-current" />
               <span>LinkedIn</span>

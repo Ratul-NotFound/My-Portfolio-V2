@@ -17,9 +17,9 @@ const StrokeText = ({
   strokeColor = '#38bdf8',
   fillColor = '#f4efe6',
   strokeWidth = 1.4,
-  drawDuration = 1.1,
-  fillDelay = 0.12,
-  stagger = 0.035,
+  drawDuration = 1.6,
+  fillDelay = 0.2,
+  stagger = 0.05,
   ease = 'power2.out',
   trigger = 'mount',
   fillMode = 'wipe',
@@ -117,7 +117,7 @@ const StrokeText = ({
 
     const fillEnabled = fillMode !== 'none';
     const useWipe = fillEnabled && fillMode === 'wipe';
-    const fillDuration = Math.max(0.35, drawDuration * 0.45);
+    const fillDuration = Math.max(0.4, drawDuration * 0.5);
     const staggerConfig = reverse ? { each: stagger, from: 'end' } : stagger;
     const targets = [...strokes, ...fills, wipe].filter(Boolean);
 

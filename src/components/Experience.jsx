@@ -10,7 +10,6 @@ import {
   Briefcase,
   Zap,
   TrendingUp,
-  ShieldCheck,
   MousePointerClick
 } from 'lucide-react';
 import SectionWrapper from './SectionWrapper';
@@ -41,7 +40,7 @@ const experienceMetrics = {
 
 const padNum = (n) => String(n).padStart(2, '0');
 
-export default function Experience({ experiences: propExperiences = [] }) {
+export default function Experience({ experiences: propExperiences = [], headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const experiences = (syncedData?.experiences && syncedData.experiences.length > 0)
     ? syncedData.experiences
@@ -86,6 +85,7 @@ export default function Experience({ experiences: propExperiences = [] }) {
           category="Career & Leadership"
           title="Experience &"
           highlight="Timeline"
+          headingAs={headingAs}
         />
 
         {/* CATEGORY TRACK FILTER PILLS */}
@@ -114,14 +114,7 @@ export default function Experience({ experiences: propExperiences = [] }) {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{cat === 'All' ? 'All Roles' : cat}</span>
-                  <span
-                    className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
-                    style={{
-                      background: isActive ? 'rgba(0,0,0,0.2)' : 'var(--color-surface)',
-                      color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-accent)',
-                      border: isActive ? 'none' : '1px solid var(--color-border)',
-                    }}
-                  >
+                  <span className="text-[10px] font-bold opacity-75">
                     {count}
                   </span>
                 </button>
@@ -207,12 +200,12 @@ export default function Experience({ experiences: propExperiences = [] }) {
                       <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider" style={{ color: isActive ? 'var(--color-accent)' : 'var(--color-text-muted)' }}>
                         {exp.category || 'Role'}
                       </span>
-                      {isPresent && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+                      {isPresent && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />}
                     </div>
 
-                    <h4 className="text-[11px] sm:text-xs font-bold font-sans line-clamp-1 transition-colors" style={{ color: isActive ? 'var(--color-accent)' : 'var(--color-text)' }}>
+                    <h3 className="text-[11px] sm:text-xs font-bold font-sans line-clamp-1 transition-colors" style={{ color: isActive ? 'var(--color-accent)' : 'var(--color-text)' }}>
                       {exp.role}
-                    </h4>
+                    </h3>
 
                     <p className="text-[9px] sm:text-[10px] font-mono opacity-80" style={{ color: 'var(--color-text-muted)' }}>
                       {exp.period}
@@ -281,23 +274,17 @@ export default function Experience({ experiences: propExperiences = [] }) {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm"
-                          style={{
-                            background: 'var(--color-surface-2)',
-                            color: 'var(--color-accent)',
-                            border: '1px solid var(--color-border)',
-                          }}
+                          className="text-[10px] font-mono font-bold uppercase tracking-[0.16em]"
+                          style={{ color: 'var(--color-accent)' }}
                         >
                           {activeExp.category || 'Role'}
                         </span>
-
-                        <span
-                          className="text-[10px] px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1"
-                          style={{ background: 'rgba(34, 197, 94, 0.12)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.25)' }}
-                        >
-                          <ShieldCheck className="w-3 h-3" />
-                          <span>Milestone</span>
-                        </span>
+                        {activeExp.period?.toLowerCase().includes('present') && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-500">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            Active
+                          </span>
+                        )}
                       </div>
 
                       <h3 className="text-base sm:text-xl font-bold font-sans leading-snug tracking-tight pt-0.5" style={{ color: 'var(--color-text)' }}>
@@ -309,35 +296,22 @@ export default function Experience({ experiences: propExperiences = [] }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-                    <span
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold shadow-sm"
-                      style={{
-                        background: 'var(--color-surface-2)',
-                        border: '1px solid var(--color-border)',
-                        color: 'var(--color-accent)',
-                      }}
-                    >
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>{activeExp.period}</span>
-                    </span>
+                  <div className="flex items-center gap-1.5 text-xs font-mono font-semibold self-start sm:self-auto" style={{ color: 'var(--color-text-muted)' }}>
+                    <Calendar className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
+                    <span>{activeExp.period}</span>
                   </div>
                 </div>
 
                 {/* 2-Column Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-                  <div className="lg:col-span-5 space-y-2.5">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                  <div className="lg:col-span-5 space-y-3">
                     {activeExp.description && (
                       <div
-                        className="p-3 rounded-xl space-y-1"
-                        style={{
-                          background: 'var(--color-surface-2)',
-                          border: '1px solid var(--color-border)',
-                          borderLeft: '3px solid var(--color-accent)',
-                        }}
+                        className="pl-3 space-y-1"
+                        style={{ borderLeft: '2px solid var(--color-accent)' }}
                       >
-                        <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
-                          [ROLE OVERVIEW]
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
+                          Role Overview
                         </span>
                         <p className="text-xs leading-relaxed font-sans" style={{ color: 'var(--color-text-muted)' }}>
                           {activeExp.description}
@@ -347,12 +321,8 @@ export default function Experience({ experiences: propExperiences = [] }) {
 
                     {activeMetric && (
                       <div
-                        className="p-2.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2 shadow-inner"
-                        style={{
-                          background: 'rgb(var(--color-accent-rgb) / 0.1)',
-                          color: 'var(--color-accent)',
-                          border: '1px solid var(--color-border-accent)',
-                        }}
+                        className="text-xs font-mono font-bold flex items-center gap-2 pt-1"
+                        style={{ color: 'var(--color-accent)' }}
                       >
                         <TrendingUp className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
                         <span className="truncate">{activeMetric}</span>
@@ -360,23 +330,19 @@ export default function Experience({ experiences: propExperiences = [] }) {
                     )}
                   </div>
 
-                  <div className="lg:col-span-7 space-y-1.5">
-                    <span className="text-[9px] font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
-                      [KEY ACCOMPLISHMENTS & DELIVERABLES]
+                  <div className="lg:col-span-7 space-y-2">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest block" style={{ color: 'var(--color-accent)' }}>
+                      Key Deliverables
                     </span>
 
                     <div className="space-y-1.5">
                       {(Array.isArray(activeExp?.bullets)
                         ? activeExp.bullets
                         : typeof activeExp?.bullets === 'string'
-                        ? activeExp.bullets.split('\n').filter(Boolean)
+                        ? activeExp.bullets.split(/\r?\n|\\n/).map((s) => s.trim()).filter(Boolean)
                         : []
                       ).map((bullet, i) => (
-                        <div
-                          key={i}
-                          className="flex items-start gap-2 p-2.5 rounded-xl"
-                          style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}
-                        >
+                        <div key={i} className="flex items-start gap-2.5 py-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
                           <span className="text-xs font-sans leading-relaxed" style={{ color: 'var(--color-text)' }}>
                             {bullet}
@@ -391,21 +357,16 @@ export default function Experience({ experiences: propExperiences = [] }) {
                 <div className="pt-2.5 flex flex-wrap items-center justify-between gap-2" style={{ borderTop: '1px solid var(--color-border)' }}>
                   <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
                     <Zap className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
-                    <span className="text-[11px] font-bold uppercase tracking-wider">Tech Stack:</span>
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider">Focus</span>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono" style={{ color: 'var(--color-text-muted)' }}>
                     {activeSkills.map((skill, i) => (
-                      <span
-                        key={i}
-                        className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold font-mono shadow-sm"
-                        style={{
-                          background: 'var(--color-surface-2)',
-                          color: 'var(--color-accent)',
-                          border: '1px solid var(--color-border)'
-                        }}
-                      >
-                        {skill}
+                      <span key={i} className="inline-flex items-center gap-2 font-semibold" style={{ color: 'var(--color-text)' }}>
+                        <span>{skill}</span>
+                        {i < activeSkills.length - 1 && (
+                          <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                        )}
                       </span>
                     ))}
                   </div>

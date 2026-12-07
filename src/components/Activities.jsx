@@ -13,7 +13,6 @@ import {
   ChevronLeft,
   Calendar,
   TrendingUp,
-  ShieldCheck,
   ArrowUpRight,
   Play,
   Pause,
@@ -42,7 +41,7 @@ const categoryIcons = {
 
 const padNum = (n) => String(n).padStart(2, '0');
 
-export default function Activities({ activities: propActivities = defaultPortfolioActivities }) {
+export default function Activities({ activities: propActivities = defaultPortfolioActivities, headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const rawList = (syncedData?.activities && syncedData.activities.length > 0)
     ? syncedData.activities
@@ -215,6 +214,7 @@ export default function Activities({ activities: propActivities = defaultPortfol
           category="Leadership & Events"
           title="Extracurricular &"
           highlight="Leadership"
+          headingAs={headingAs}
         />
 
         {/* CATEGORY FILTER PILLS & INLINE CONTROLS */}
@@ -240,14 +240,7 @@ export default function Activities({ activities: propActivities = defaultPortfol
                 >
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>{cat.label}</span>
-                  <span
-                    className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-bold"
-                    style={{
-                      background: isActive ? 'rgba(0,0,0,0.2)' : 'var(--color-surface)',
-                      color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-accent)',
-                      border: isActive ? 'none' : '1px solid var(--color-border)',
-                    }}
-                  >
+                  <span className="text-[10px] sm:text-xs font-bold opacity-75">
                     {count}
                   </span>
                 </button>
@@ -324,55 +317,38 @@ export default function Activities({ activities: propActivities = defaultPortfol
                     onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
                     className="w-full h-full object-cover group-hover/banner:scale-105 transition-transform duration-700 ease-out"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-black/30 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-black/25 to-transparent pointer-events-none" />
 
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-20">
-                    <span
-                      className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-lg backdrop-blur-md"
+                  {getActImages(activeAct).length > 1 && (
+                    <div
+                      className="absolute bottom-3 right-3 z-20 text-[10px] sm:text-xs font-mono font-semibold px-2 py-0.5 rounded-md backdrop-blur-md flex items-center gap-1.5"
                       style={{
-                        background: 'rgba(0,0,0,0.68)',
-                        color: '#38bdf8',
-                        border: '1px solid rgba(255,255,255,0.18)',
+                        background: 'rgba(0,0,0,0.62)',
+                        color: '#e2e8f0',
+                        border: '1px solid rgba(255,255,255,0.16)',
                       }}
                     >
-                      <ActiveIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      <span>{activeAct.category || 'Event'}</span>
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      {getActImages(activeAct).length > 1 && (
-                        <span
-                          className="text-[10px] sm:text-xs font-mono font-bold px-2 py-0.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5"
-                          style={{
-                            background: 'rgba(0,0,0,0.68)',
-                            color: '#38bdf8',
-                            border: '1px solid rgba(255,255,255,0.18)',
-                          }}
-                        >
-                          <Images className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                          <span>{getActImages(activeAct).length} Photos</span>
-                        </span>
-                      )}
-
-                      <span
-                        className="text-[10px] sm:text-xs font-mono font-bold px-2.5 py-0.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5"
-                        style={{
-                          background: 'rgba(0,0,0,0.68)',
-                          color: '#fff',
-                          border: '1px solid rgba(255,255,255,0.18)',
-                        }}
-                      >
-                        <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-400" />
-                        <span>{activeAct.year || '2023 - Present'}</span>
-                      </span>
+                      <Images className="w-3 h-3" style={{ color: 'var(--color-accent)' }} />
+                      <span>{getActImages(activeAct).length} Photos</span>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Spotlight Body Content */}
                 <div className="p-3 sm:p-5 space-y-2 sm:space-y-2.5 relative z-20 -mt-3 sm:-mt-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1.5" style={{ borderBottom: '1px solid var(--color-border)' }}>
                     <div>
+                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.15em] pb-1" style={{ color: 'var(--color-accent)' }}>
+                        <span className="inline-flex items-center gap-1 font-bold">
+                          <ActiveIcon className="w-3 h-3" />
+                          <span>{activeAct.category || 'Event'}</span>
+                        </span>
+                        <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                        <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                          <Calendar className="w-3 h-3" />
+                          <span>{activeAct.year || '2023 - Present'}</span>
+                        </span>
+                      </div>
                       <h3 className="text-sm sm:text-lg md:text-xl font-bold font-sans leading-snug tracking-tight" style={{ color: 'var(--color-text)' }}>
                         {activeAct.title}
                       </h3>
@@ -381,21 +357,14 @@ export default function Activities({ activities: propActivities = defaultPortfol
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-                      {activeAct.tag && (
-                        <span className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
-                          {activeAct.tag}
-                        </span>
-                      )}
-
+                    {activeAct.tag && (
                       <span
-                        className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 shadow-sm"
-                        style={{ background: 'rgba(34, 197, 94, 0.12)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.25)' }}
+                        className="text-[10px] font-mono font-semibold uppercase tracking-wider self-start sm:self-auto"
+                        style={{ color: 'var(--color-text-muted)' }}
                       >
-                        <ShieldCheck className="w-3 h-3" />
-                        <span>Leadership</span>
+                        {activeAct.tag}
                       </span>
-                    </div>
+                    )}
                   </div>
 
                   <p className="text-xs sm:text-[13px] leading-relaxed font-sans line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>
@@ -405,10 +374,10 @@ export default function Activities({ activities: propActivities = defaultPortfol
                   <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2" style={{ borderTop: '1px solid var(--color-border)' }}>
                     {activeAct.impact ? (
                       <div
-                        className="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-mono font-bold flex items-center gap-1.5 shadow-inner"
-                        style={{ background: 'rgb(var(--color-accent-rgb) / 0.1)', color: 'var(--color-accent)', border: '1px solid var(--color-border-accent)' }}
+                        className="text-[11px] sm:text-xs font-mono font-bold flex items-center gap-1.5"
+                        style={{ color: 'var(--color-accent)' }}
                       >
-                        <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
+                        <TrendingUp className="w-3.5 h-3.5 flex-shrink-0" />
                         <span>{activeAct.impact}</span>
                       </div>
                     ) : <div />}
@@ -436,11 +405,7 @@ export default function Activities({ activities: propActivities = defaultPortfol
         <div className="space-y-3 font-mono select-none">
           <div className="flex items-center justify-between text-xs pb-0.5" style={{ color: 'var(--color-text-muted)' }}>
             <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: 'var(--color-accent)' }} />
-                <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: 'var(--color-accent)' }} />
-              </span>
-              <span className="font-bold">Event Stream:</span>
+              <span className="font-bold">Event Stream</span>
               <span className="opacity-75 hidden sm:inline text-[11px]">(Drag or click to select)</span>
             </div>
 
@@ -523,7 +488,7 @@ export default function Activities({ activities: propActivities = defaultPortfol
                       />
                     )}
 
-                    <div className="w-full h-24 lg:h-28 rounded-xl overflow-hidden bg-black/40 relative shadow-inner mb-2 flex-shrink-0 pointer-events-none">
+                    <div className="w-full h-24 lg:h-28 rounded-xl overflow-hidden bg-black/40 relative shadow-inner mb-2.5 flex-shrink-0 pointer-events-none">
                       <img
                         src={sanitizeHref(act.img, '/tech2.JPG')}
                         alt={act.title}
@@ -532,38 +497,24 @@ export default function Activities({ activities: propActivities = defaultPortfol
                         onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
-
-                      <div className="absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-black/75 text-sky-400 border border-sky-400/30 flex items-center gap-1 backdrop-blur-sm">
-                        <Icon className="w-2.5 h-2.5" />
-                        <span className="truncate max-w-[70px]">{act.category?.replace(' Events', '') || 'Event'}</span>
-                      </div>
-
-                      <div className="absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/75 text-white border border-white/15 backdrop-blur-sm">
-                        {act.year?.slice(0, 4) || '2023'}
-                      </div>
-
-                      <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between z-10">
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/80 text-white font-mono border border-white/15">
-                          PASS #{padNum(idx + 1)}
-                        </span>
-
-                        {!isSelected && (
-                          <span className="text-[9px] font-mono text-zinc-300 opacity-90">
-                            View &rarr;
-                          </span>
-                        )}
-                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
                     </div>
 
-                    <div className="space-y-0.5 flex-1 flex flex-col justify-between pointer-events-none w-full">
+                    <div className="space-y-1 flex-1 flex flex-col justify-between pointer-events-none w-full">
                       <div>
-                        <h4
+                        <div className="flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-wider pb-0.5" style={{ color: 'var(--color-text-muted)' }}>
+                          <span style={{ color: 'var(--color-accent)', fontWeight: 700 }}>{padNum(idx + 1)}</span>
+                          <span aria-hidden="true">&middot;</span>
+                          <span className="truncate">{act.category?.replace(' Events', '') || 'Event'}</span>
+                          <span aria-hidden="true">&middot;</span>
+                          <span>{act.year?.slice(0, 4) || '2023'}</span>
+                        </div>
+                        <h3
                           className="text-xs font-bold font-sans line-clamp-2 leading-tight tracking-tight min-h-[30px]"
                           style={{ color: 'var(--color-text)' }}
                         >
                           {act.title}
-                        </h4>
+                        </h3>
                         <p className="text-[11px] font-semibold truncate pt-0.5" style={{ color: 'var(--color-accent)' }}>
                           {act.role}
                         </p>
@@ -571,8 +522,8 @@ export default function Activities({ activities: propActivities = defaultPortfol
 
                       {act.stat && (
                         <div className="pt-1 mt-1 border-t flex items-center justify-between text-[10px]" style={{ borderColor: 'var(--color-border)' }}>
-                          <span className="uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Impact:</span>
-                          <span className="font-bold truncate max-w-[100px]" style={{ color: 'var(--color-accent)' }}>{act.stat}</span>
+                          <span className="uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Impact</span>
+                          <span className="font-bold truncate max-w-[110px]" style={{ color: 'var(--color-accent)' }}>{act.stat}</span>
                         </div>
                       )}
                     </div>
@@ -670,7 +621,7 @@ export default function Activities({ activities: propActivities = defaultPortfol
 
                   {modalImages.length > 1 && (
                     <>
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold font-mono shadow-md backdrop-blur-md flex items-center gap-1.5" style={{ background: 'rgba(0,0,0,0.72)', color: '#38bdf8', border: '1px solid rgba(255,255,255,0.15)' }}>
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[11px] font-bold font-mono shadow-md backdrop-blur-md flex items-center gap-1.5" style={{ background: 'rgba(0,0,0,0.72)', color: '#38bdf8', border: '1px solid rgba(255,255,255,0.15)' }}>
                         <Images className="w-3.5 h-3.5" />
                         <span>{safePhotoIdx + 1} / {modalImages.length} Photos</span>
                       </div>
@@ -734,17 +685,21 @@ export default function Activities({ activities: propActivities = defaultPortfol
               </div>
 
               <div className="space-y-3 pt-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs px-3 py-1 rounded-full font-bold shadow-sm" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
+                <div className="flex items-center gap-2 flex-wrap text-xs font-mono">
+                  <span className="font-bold uppercase tracking-wider" style={{ color: 'var(--color-accent)' }}>
                     {inspectedAct.category}
                   </span>
-                  <span className="text-xs font-mono" style={{ color: 'var(--color-text-muted)' }}>
-                    Tenure: {inspectedAct.year || '2023 - Present'}
+                  <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                  <span style={{ color: 'var(--color-text-muted)' }}>
+                    {inspectedAct.year || '2023 - Present'}
                   </span>
                   {inspectedAct.tag && (
-                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase" style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}>
-                      {inspectedAct.tag}
-                    </span>
+                    <>
+                      <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                      <span className="uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+                        {inspectedAct.tag}
+                      </span>
+                    </>
                   )}
                 </div>
 
@@ -758,21 +713,17 @@ export default function Activities({ activities: propActivities = defaultPortfol
                 </div>
 
                 <div
-                  className="p-4 rounded-2xl space-y-1 shadow-sm"
-                  style={{
-                    background: 'var(--color-surface-2)',
-                    border: '1px solid var(--color-border)',
-                    borderLeft: '4px solid var(--color-accent)',
-                  }}
+                  className="pl-3.5 space-y-1"
+                  style={{ borderLeft: '2px solid var(--color-accent)' }}
                 >
-                  <span className="text-xs font-bold block" style={{ color: 'var(--color-accent)' }}>FULL EVENT DETAILS & IMPACT:</span>
+                  <span className="text-[11px] font-mono uppercase tracking-wider font-bold block" style={{ color: 'var(--color-accent)' }}>Event Summary</span>
                   <p className="text-xs leading-relaxed font-sans" style={{ color: 'var(--color-text-muted)' }}>
                     {inspectedAct.desc || inspectedAct.description}
                   </p>
                 </div>
 
                 {inspectedAct.impact && (
-                  <div className="p-3 rounded-xl text-xs flex items-center gap-2 shadow-inner" style={{ background: 'rgb(var(--color-accent-rgb) / 0.1)', color: 'var(--color-accent)', border: '1px solid var(--color-border-accent)' }}>
+                  <div className="pt-2.5 border-t text-xs flex items-center gap-2" style={{ borderColor: 'var(--color-border)', color: 'var(--color-accent)' }}>
                     <TrendingUp className="w-4 h-4 flex-shrink-0" />
                     <span className="font-bold">{inspectedAct.impact}</span>
                   </div>

@@ -15,18 +15,19 @@ import { sanitizeHref, sanitizeEmail } from '@/lib/sanitize';
 const HeroCanvas = dynamic(() => import('./three/HeroCanvas'), { ssr: false });
 
 const containerVariants = {
-  hidden: { opacity: 0, y: 20, scale: 0.97 },
+  hidden: { opacity: 0, rotateX: 16, y: 40, scale: 0.92 },
   visible: {
     opacity: 1,
+    rotateX: 0,
     y: 0,
     scale: 1,
-    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.08, delayChildren: 0.1 }
+    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.14, delayChildren: 1.1 }
   }
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }
+  hidden: { opacity: 0, y: 30, scale: 0.94 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } }
 };
 
 export default function Hero({ personInfo: propPersonInfo = {} }) {
@@ -100,19 +101,27 @@ export default function Hero({ personInfo: propPersonInfo = {} }) {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
+          style={{ transformStyle: 'preserve-3d' }}
           className="w-full space-y-3 sm:space-y-5 lg:space-y-6"
         >
-          {/* Status Pill */}
-          <motion.div variants={itemVariants} className="inline-block max-w-full">
-            <div className="inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-1.5 rounded-full glass-panel text-[10px] sm:text-xs font-mono uppercase tracking-widest font-semibold max-w-[calc(100vw-2rem)] overflow-hidden">
-              <span className="relative flex h-2 w-2 flex-shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: 'var(--color-accent)' }} />
-                <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: 'var(--color-accent)' }} />
-              </span>
-              <span style={{ color: 'var(--color-text)' }} className="truncate">
-                <WordRotate words={['Full-Stack Developer', 'AI & Automation Engineer', 'Full-Stack Architect', 'DIUCPC VP Leader']} duration={2600} />
-              </span>
-            </div>
+          {/* Specialty Eyebrow */}
+          <motion.div variants={itemVariants} className="inline-flex items-center justify-center gap-3 max-w-[calc(100vw-2rem)]">
+            <span
+              aria-hidden="true"
+              className="hidden sm:block w-6 h-[1px] flex-shrink-0"
+              style={{ backgroundColor: 'var(--color-border-accent)' }}
+            />
+            <span
+              className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.22em] font-semibold truncate"
+              style={{ color: 'var(--color-accent)' }}
+            >
+              <WordRotate words={['Full-Stack Developer', 'AI & Automation Engineer', 'Full-Stack Architect', 'DIUCPC VP Leader']} duration={2600} />
+            </span>
+            <span
+              aria-hidden="true"
+              className="hidden sm:block w-6 h-[1px] flex-shrink-0"
+              style={{ backgroundColor: 'var(--color-border-accent)' }}
+            />
           </motion.div>
 
           {/* Animated Name */}
@@ -122,16 +131,16 @@ export default function Hero({ personInfo: propPersonInfo = {} }) {
               strokeColor="var(--color-accent)"
               fillColor="var(--color-text)"
               strokeWidth={fontSize < 70 ? 1 : 1.5}
-              drawDuration={0.95}
-              fillDelay={0.1}
-              stagger={0.03}
+              drawDuration={1.5}
+              fillDelay={0.2}
+              stagger={0.05}
               ease="power2.out"
               trigger="mount"
               fillMode="wipe"
               fontSize={fontSize}
               fontWeight={900}
               letterSpacing={fontSize < 70 ? -1 : -3}
-              delay={0.2}
+              delay={1.15}
             />
           </motion.div>
 

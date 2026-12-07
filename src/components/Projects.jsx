@@ -32,25 +32,10 @@ function StackableDeckCard({ project, index, total, onInspect }) {
     : (typeof project.tech === 'string' ? project.tech.split(',').map((s) => s.trim()).filter(Boolean) : ['Next.js', 'React']);
 
   return (
-    <div className="w-full relative z-10 select-none group font-mono mt-3">
-      {/* Top-Right Folder Tab */}
-      <div className="flex items-center justify-end pr-4 sm:pr-6 relative z-20">
-        <div
-          className="px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-t-xl sm:rounded-t-2xl text-[9px] sm:text-[11px] font-mono font-bold flex items-center gap-1.5 shadow-md border-t border-x relative -mb-[1px]"
-          style={{
-            background: 'var(--color-surface)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-accent)',
-          }}
-        >
-          <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: 'var(--color-accent)' }} />
-          <span>PROJECT {padNum(index + 1)} / {padNum(total)}</span>
-        </div>
-      </div>
-
-      {/* Main Folder Card Container */}
+    <div className="w-full relative z-10 select-none group font-mono mt-2">
+      {/* Main Card Container */}
       <div
-        className="w-full rounded-2xl sm:rounded-3xl rounded-tr-none transition-all duration-300 relative z-10 p-3 sm:p-5 shadow-xl hover:shadow-2xl hover:border-accent overflow-hidden border"
+        className="w-full rounded-2xl sm:rounded-3xl transition-all duration-300 relative z-10 p-3 sm:p-5 shadow-xl hover:shadow-2xl hover:border-accent overflow-hidden border"
         style={{
           borderColor: 'var(--color-border)',
           background: 'var(--color-surface)',
@@ -61,44 +46,46 @@ function StackableDeckCard({ project, index, total, onInspect }) {
           style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }}
         />
 
-        {/* Top Bar Header */}
-        <div className="flex items-center justify-between gap-2 pb-2 flex-shrink-0 z-20" style={{ borderBottom: '1px solid var(--color-border)' }}>
-          <div className="flex items-center gap-1.5 min-w-0">
+        {/* Clean Typographic Card Header */}
+        <div className="flex items-center justify-between gap-2 pb-2.5 flex-shrink-0 z-20" style={{ borderBottom: '1px solid var(--color-border)' }}>
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className="text-[9px] sm:text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider truncate"
-              style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}
+              className="text-[10px] font-bold tracking-wider flex-shrink-0"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              {padNum(index + 1)} / {padNum(total)}
+            </span>
+            <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+            <span
+              className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider truncate"
+              style={{ color: 'var(--color-accent)' }}
             >
               {project.category || 'Featured'}
             </span>
             {project.featured && (
               <span
-                className="text-[9px] px-2 py-0.5 rounded-full font-bold items-center gap-1 shadow-sm hidden sm:inline-flex"
-                style={{
-                  background: 'var(--color-surface-2)',
-                  color: 'var(--color-accent)',
-                  border: '1px solid var(--color-border)',
-                }}
+                className="text-[10px] font-semibold items-center gap-1 hidden sm:inline-flex flex-shrink-0"
+                style={{ color: 'var(--color-text-muted)' }}
               >
                 <Award className="w-3 h-3" style={{ color: 'var(--color-accent)' }} />
-                <span>Flagship</span>
+                <span>Featured</span>
               </span>
             )}
           </div>
 
           {liveLink ? (
             <span
-              className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex-shrink-0"
-              style={{ background: 'rgba(34, 197, 94, 0.12)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.25)' }}
+              className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider flex-shrink-0 text-emerald-500"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-              {project.status || 'LIVE DEMO'}
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              {project.status || 'Live'}
             </span>
           ) : (
             <span
-              className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold flex-shrink-0"
-              style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
+              className="text-[10px] font-semibold uppercase tracking-wider flex-shrink-0"
+              style={{ color: 'var(--color-text-muted)' }}
             >
-              {project.status || 'CASE STUDY'}
+              {project.status || 'Case Study'}
             </span>
           )}
         </div>
@@ -128,10 +115,6 @@ function StackableDeckCard({ project, index, total, onInspect }) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
 
-            <div className="absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 opacity-90 backdrop-blur-md px-1.5 py-0.5 sm:px-2 rounded-md text-[8px] sm:text-[10px] font-bold font-mono tracking-wider text-white bg-black/55 border border-white/10 pointer-events-none">
-              {projectTechTags[0] || 'Web'}
-            </div>
-
             <div
               className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 font-mono text-xs font-bold gap-2 pointer-events-none"
               style={{ color: '#38bdf8' }}
@@ -144,7 +127,7 @@ function StackableDeckCard({ project, index, total, onInspect }) {
           </button>
 
           {/* RIGHT COLUMN: Content & Specs */}
-          <div className="col-span-6 space-y-1 sm:space-y-2 lg:space-y-3">
+          <div className="col-span-6 space-y-1.5 sm:space-y-2 lg:space-y-3">
             <div>
               <h3 className="text-xs sm:text-lg md:text-xl lg:text-2xl font-bold leading-snug font-sans tracking-tight line-clamp-2" style={{ color: 'var(--color-text)' }}>
                 {project.title}
@@ -156,30 +139,21 @@ function StackableDeckCard({ project, index, total, onInspect }) {
 
             {project.metrics && (
               <div
-                className="p-1.5 rounded-lg sm:rounded-xl flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-xs font-mono shadow-sm"
-                style={{
-                  background: 'var(--color-surface-2)',
-                  border: '1px solid var(--color-border)',
-                  color: 'var(--color-accent)',
-                }}
+                className="flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-xs font-mono"
+                style={{ color: 'var(--color-accent)' }}
               >
                 <Activity className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
-                <span className="truncate font-bold tracking-wide">{project.metrics}</span>
+                <span className="truncate font-bold">{project.metrics}</span>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-1 pt-0.5">
-              {projectTechTags.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[8px] sm:text-[10px] font-mono px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg font-semibold"
-                  style={{
-                    background: 'var(--color-surface-3)',
-                    color: 'var(--color-text-muted)',
-                    border: '1px solid var(--color-border)',
-                  }}
-                >
-                  {tag}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] sm:text-[11px] font-mono" style={{ color: 'var(--color-text-muted)' }}>
+              {projectTechTags.slice(0, 4).map((tag, i) => (
+                <span key={tag} className="inline-flex items-center gap-1.5">
+                  <span>{tag}</span>
+                  {i < Math.min(projectTechTags.length, 4) - 1 && (
+                    <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                  )}
                 </span>
               ))}
             </div>
@@ -244,7 +218,7 @@ function StackableDeckCard({ project, index, total, onInspect }) {
   );
 }
 
-export default function Projects({ projects: propProjects = [], techSkills: propTechSkills = [] }) {
+export default function Projects({ projects: propProjects = [], techSkills: propTechSkills = [], headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const projects = (syncedData?.projects && syncedData.projects.length > 0) ? syncedData.projects : propProjects;
   const techSkills = (syncedData?.techSkills && syncedData.techSkills.length > 0) ? syncedData.techSkills : propTechSkills;
@@ -343,6 +317,7 @@ export default function Projects({ projects: propProjects = [], techSkills: prop
           category="Featured Showcase"
           title="Featured Projects &"
           highlight="Works"
+          headingAs={headingAs}
         />
 
         {/* CATEGORY & TECH FILTER BAR */}
@@ -373,14 +348,7 @@ export default function Projects({ projects: propProjects = [], techSkills: prop
                     <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                     <span className="hidden xs:inline">{cat.label}</span>
                     <span className="xs:hidden">{cat.short}</span>
-                    <span
-                      className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
-                      style={{
-                        background: isActive ? 'rgba(0,0,0,0.2)' : 'var(--color-surface)',
-                        color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-accent)',
-                        border: isActive ? 'none' : '1px solid var(--color-border)',
-                      }}
-                    >
+                    <span className="text-[10px] font-bold opacity-75">
                       {count}
                     </span>
                   </button>
@@ -430,12 +398,11 @@ export default function Projects({ projects: propProjects = [], techSkills: prop
 
           <div className="flex items-center justify-between text-xs font-mono pt-1">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--color-accent)' }} />
               <span style={{ color: 'var(--color-text-muted)' }}>
                 Showing <strong style={{ color: 'var(--color-accent)' }}>{filteredProjects.length}</strong> Project{filteredProjects.length === 1 ? '' : 's'}
                 {activeTechFilter !== 'all' && (
                   <span
-                    className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                    className="ml-2 px-2 py-0.5 rounded-md text-[10px] font-bold"
                     style={{ background: 'rgb(var(--color-accent-rgb) / 0.14)', color: 'var(--color-accent)' }}
                   >
                     Stack: {activeTechFilter}
@@ -618,27 +585,19 @@ function ProjectInspectModal({ inspectedProject, onClose }) {
       <div className="space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span
-            className="text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider"
-            style={{
-              background: 'var(--color-surface-2)',
-              color: 'var(--color-accent)',
-              border: '1px solid var(--color-border)',
-            }}
+            className="text-xs font-mono font-bold uppercase tracking-wider"
+            style={{ color: 'var(--color-accent)' }}
           >
             {inspectedProject.category}
           </span>
 
           {inspectedProject.featured && (
             <span
-              className="text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1"
-              style={{
-                background: 'var(--color-surface-2)',
-                color: 'var(--color-accent)',
-                border: '1px solid var(--color-border)',
-              }}
+              className="text-xs font-mono font-semibold inline-flex items-center gap-1.5"
+              style={{ color: 'var(--color-accent)' }}
             >
-              <Award className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
-              <span>Flagship Project</span>
+              <Award className="w-3.5 h-3.5" />
+              <span>Featured Project</span>
             </span>
           )}
         </div>
@@ -650,33 +609,30 @@ function ProjectInspectModal({ inspectedProject, onClose }) {
           {inspectedProject.longDesc || inspectedProject.description}
         </p>
 
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {techTags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs font-mono px-3 py-1 rounded-lg font-semibold"
-              style={{
-                background: 'var(--color-surface-3)',
-                color: 'var(--color-text)',
-                border: '1px solid var(--color-border)',
-              }}
-            >
-              {tag}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs font-mono" style={{ color: 'var(--color-text-muted)' }}>
+          <span className="text-[10px] uppercase tracking-wider font-bold mr-1" style={{ color: 'var(--color-text-faint)' }}>
+            Stack
+          </span>
+          {techTags.map((tag, i) => (
+            <span key={tag} className="inline-flex items-center gap-2 font-semibold" style={{ color: 'var(--color-text)' }}>
+              <span>{tag}</span>
+              {i < techTags.length - 1 && (
+                <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+              )}
             </span>
           ))}
         </div>
 
         {inspectedProject.metrics && (
           <div
-            className="p-3 rounded-xl text-xs flex items-center gap-2.5 font-mono shadow-sm"
+            className="pt-2.5 border-t text-xs flex items-center gap-2 font-mono"
             style={{
-              background: 'var(--color-surface-2)',
-              border: '1px solid var(--color-border)',
+              borderColor: 'var(--color-border)',
               color: 'var(--color-accent)',
             }}
           >
             <Activity className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--color-accent)' }} />
-            <span className="font-bold">Telemetry: {inspectedProject.metrics}</span>
+            <span className="font-bold">{inspectedProject.metrics}</span>
           </div>
         )}
       </div>

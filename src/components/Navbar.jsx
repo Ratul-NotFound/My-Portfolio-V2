@@ -153,11 +153,10 @@ export default function Navbar({ personInfo: propPersonInfo = {} }) {
             </Link>
           </div>
 
-          {/* CENTER ZONE: Desktop Pill Nav (lg+) */}
+          {/* CENTER ZONE: Desktop Navigation (lg+) */}
           <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-auto">
-            <nav aria-label="Primary Navigation" className="flex items-center gap-0.5 xl:gap-1 glass-panel px-2.5 xl:px-3 py-1.5 rounded-full shadow-lg">
+            <nav aria-label="Primary Navigation" className="flex items-center gap-1 xl:gap-1.5">
               {navItems.map((item) => {
-                const Icon = item.icon;
                 const isActive = isHome
                   ? activeSection === item.id
                   : currentPath === normalizePath(item.path);
@@ -166,22 +165,21 @@ export default function Navbar({ personInfo: propPersonInfo = {} }) {
                   <Link
                     key={item.name}
                     href={item.path}
-                    className="relative px-2 xl:px-2.5 2xl:px-3 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap select-none"
+                    className="relative px-2.5 xl:px-3 py-1.5 text-xs font-mono transition-colors flex items-center whitespace-nowrap select-none hover:text-[var(--color-text)]"
                     style={{
-                      color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-text-muted)',
+                      color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
                       fontWeight: isActive ? 700 : 500,
                     }}
                   >
+                    <span className="relative z-10">{item.name}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="activeNavPill"
-                        className="absolute inset-0 rounded-full"
+                        layoutId="activeNavIndicator"
+                        className="absolute inset-x-2.5 -bottom-0.5 h-[2px] rounded-full"
                         style={{ backgroundColor: 'var(--color-accent)' }}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
-                    <Icon className="w-3.5 h-3.5 relative z-10 shrink-0 hidden 2xl:block" />
-                    <span className="relative z-10">{item.name}</span>
                   </Link>
                 );
               })}

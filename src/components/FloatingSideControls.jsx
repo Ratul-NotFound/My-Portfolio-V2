@@ -45,16 +45,10 @@ function SectionPreviewTooltip({ sec, isActive, isHovered }) {
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="px-1.5 py-0.5 rounded text-[10px] font-bold"
-            style={{
-              background: 'var(--color-surface-2)',
-              color: 'var(--color-accent)',
-              border: '1px solid var(--color-border-accent)',
-            }}
-          >
+          <span className="text-[10px] font-bold" style={{ color: 'var(--color-accent)' }}>
             {sec.number}
           </span>
+          <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
           <span className="font-bold text-xs uppercase tracking-wider truncate" style={{ color: 'var(--color-text)' }}>
             {sec.label}
           </span>

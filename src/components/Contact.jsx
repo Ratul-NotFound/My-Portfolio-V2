@@ -19,7 +19,7 @@ import { submitContactMessage } from '@/lib/supabase';
 import { useSyncedPortfolioData } from '@/context/PortfolioContext';
 import { sanitizeHref, sanitizeEmail } from '@/lib/sanitize';
 
-export default function Contact({ personInfo: propPersonInfo = {} }) {
+export default function Contact({ personInfo: propPersonInfo = {}, headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const personInfo = (syncedData?.personInfo && Object.keys(syncedData.personInfo).length > 0)
     ? syncedData.personInfo
@@ -81,6 +81,7 @@ export default function Contact({ personInfo: propPersonInfo = {} }) {
           category="Direct Connection"
           title="Get In"
           highlight="Touch"
+          headingAs={headingAs}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 w-full items-start mt-2">
@@ -88,11 +89,8 @@ export default function Contact({ personInfo: propPersonInfo = {} }) {
           {/* LEFT: Direct Action Channels */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
             <div className="space-y-4">
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-500"
-                style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.28)' }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
                 <span>{status}</span>
               </div>
 

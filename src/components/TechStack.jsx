@@ -144,20 +144,18 @@ function SkillCard({ skill, isSelected, linkedCount, onClick }) {
           </h3>
           {linkedCount > 0 && (
             <span
-              className="px-1.5 py-0.5 rounded font-mono font-bold flex-shrink-0"
+              className="font-mono font-semibold flex-shrink-0 opacity-65"
               style={{
                 fontSize: 'var(--text-xs)',
-                background: 'rgb(var(--color-accent-rgb) / 0.14)',
                 color: 'var(--color-accent)',
               }}
             >
-              {linkedCount}P
+              {linkedCount}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 pt-0.5">
-          <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: 'var(--color-accent)' }} />
+        <div className="flex items-center pt-0.5">
           <span
             className="font-mono font-semibold uppercase tracking-wider truncate"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
@@ -170,7 +168,7 @@ function SkillCard({ skill, isSelected, linkedCount, onClick }) {
   );
 }
 
-export default function TechStack({ categories: propCategories = [], skills: propSkills = [], projects: propProjects = [] }) {
+export default function TechStack({ categories: propCategories = [], skills: propSkills = [], projects: propProjects = [], headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const categories = (syncedData?.techCategories && syncedData.techCategories.length > 0) ? syncedData.techCategories : propCategories;
   const skills = (syncedData?.techSkills && syncedData.techSkills.length > 0) ? syncedData.techSkills : propSkills;
@@ -230,6 +228,7 @@ export default function TechStack({ categories: propCategories = [], skills: pro
           category="Technical Skills"
           title="Core Tech &"
           highlight="Stack"
+          headingAs={headingAs}
         />
 
         {/* CONTROLS & FILTER BAR */}
@@ -323,14 +322,7 @@ export default function TechStack({ categories: propCategories = [], skills: pro
                 >
                   <IconComp className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
                   <span>{shortLabel}</span>
-                  <span
-                    className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-bold flex-shrink-0"
-                    style={{
-                      background: isActive ? 'rgba(0,0,0,0.2)' : 'var(--color-surface)',
-                      color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-accent)',
-                      border: isActive ? 'none' : '1px solid var(--color-border)',
-                    }}
-                  >
+                  <span className="text-[10px] sm:text-xs font-bold flex-shrink-0 opacity-75">
                     {skillCount}
                   </span>
                 </button>
@@ -478,10 +470,8 @@ export default function TechStack({ categories: propCategories = [], skills: pro
             style={{ background: '#0d0d12', borderColor: 'var(--color-border)', color: 'var(--color-accent)' }}
           >
             <div className="flex items-center gap-2 pb-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-              <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-              <span className="text-[10px] ml-2 text-zinc-400">ratul@dev: ~/skills --list</span>
+              <Terminal className="w-3.5 h-3.5 text-sky-400" />
+              <span className="text-[11px] text-zinc-400">ratul@dev:~/skills --list</span>
             </div>
             {filteredSkills.map((skill, idx) => {
               const matchedProjects = projects.filter((p) => isProjectUsingTech(p, skill.name));

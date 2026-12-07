@@ -1,7 +1,6 @@
 'use client';
 import {
   GraduationCap,
-  Terminal,
   MapPin,
 } from 'lucide-react';
 import SectionWrapper from './SectionWrapper';
@@ -12,7 +11,7 @@ import { sanitizeHref } from '@/lib/sanitize';
 
 const DEFAULT_AVATAR = '/images/profile/Profile Pic Without BG.png';
 
-export default function About({ personInfo: propPersonInfo = {}, stats: propStats = [], education: propEducation = [] }) {
+export default function About({ personInfo: propPersonInfo = {}, stats: propStats = [], education: propEducation = [], headingAs = 'h2' }) {
   const syncedData = useSyncedPortfolioData();
   const personInfo = (syncedData?.personInfo && Object.keys(syncedData.personInfo).length > 0)
     ? syncedData.personInfo
@@ -69,6 +68,7 @@ export default function About({ personInfo: propPersonInfo = {}, stats: propStat
           category="Biography & Profile"
           title="Background &"
           highlight="Engineering Roots"
+          headingAs={headingAs}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end mt-2">
@@ -108,7 +108,7 @@ export default function About({ personInfo: propPersonInfo = {}, stats: propStat
               style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)', transitionDelay: '0.15s' }}
             >
               <span className="flex items-center gap-1.5 text-emerald-500 font-bold uppercase tracking-wider truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse flex-shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
                 <span className="truncate">{status}</span>
               </span>
               <span className="flex items-center gap-1 flex-shrink-0">
@@ -123,17 +123,12 @@ export default function About({ personInfo: propPersonInfo = {}, stats: propStat
             ref={contentRef}
             className={`lg:col-span-7 flex flex-col justify-center space-y-5 stagger-parent ${contentInView ? 'inview-trigger' : ''}`}
           >
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div
-                className="reveal inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest"
-                style={{
-                  background: 'rgb(var(--color-accent-rgb) / 0.1)',
-                  border: '1px solid var(--color-border-accent)',
-                  color: 'var(--color-accent)',
-                }}
+                className="reveal text-[11px] sm:text-xs font-mono font-bold uppercase tracking-[0.18em]"
+                style={{ color: 'var(--color-accent)' }}
               >
-                <Terminal className="w-3 h-3" />
-                <span>{role}</span>
+                {role}
               </div>
 
               <h3
@@ -153,33 +148,33 @@ export default function About({ personInfo: propPersonInfo = {}, stats: propStat
 
             {/* Education Callout */}
             <div
-              className="reveal p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2"
+              className="reveal p-3.5 rounded-2xl border flex items-center gap-3 min-w-0"
               style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border"
-                  style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)', color: 'var(--color-accent)' }}
-                >
-                  <GraduationCap className="w-4 h-4" />
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border"
+                style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)', color: 'var(--color-accent)' }}
+              >
+                <GraduationCap className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs sm:text-sm font-bold font-sans truncate" style={{ color: 'var(--color-text)' }}>
+                  {edu.degree}
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-bold font-sans truncate" style={{ color: 'var(--color-text)' }}>
-                    {edu.degree}
-                  </div>
-                  <div className="text-[11px] font-sans truncate" style={{ color: 'var(--color-text-muted)' }}>
-                    {edu.institution} &bull; {edu.period}
-                  </div>
+                <div className="text-[11px] font-sans flex flex-wrap items-center gap-x-1.5" style={{ color: 'var(--color-text-muted)' }}>
+                  <span className="truncate">{edu.institution}</span>
+                  <span>&bull;</span>
+                  <span>{edu.period}</span>
+                  {edu.cgpa && (
+                    <>
+                      <span>&bull;</span>
+                      <span className="font-mono font-bold" style={{ color: 'var(--color-accent)' }}>
+                        CGPA {edu.cgpa}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
-              {edu.cgpa && (
-                <span
-                  className="px-2.5 py-1 rounded-lg font-mono text-[11px] font-bold flex-shrink-0"
-                  style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}
-                >
-                  CGPA {edu.cgpa}
-                </span>
-              )}
             </div>
 
             {/* Impact Metrics Grid */}
@@ -210,20 +205,17 @@ export default function About({ personInfo: propPersonInfo = {}, stats: propStat
               ))}
             </div>
 
-            {/* Core Capability Pills */}
-            <div className="flex flex-wrap gap-2 pt-1">
+            {/* Core Stack Inline Summary */}
+            <div className="reveal flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-xs font-mono">
+              <span className="uppercase tracking-widest text-[10px] font-bold mr-1" style={{ color: 'var(--color-text-faint)' }}>
+                Focus
+              </span>
               {coreStack.map((tech, i) => (
-                <span
-                  key={tech}
-                  className={`reveal-scale px-3.5 py-1.5 rounded-full text-xs font-mono font-bold cursor-default transition-transform duration-200 hover:-translate-y-0.5 ${contentInView ? 'in-view' : ''}`}
-                  style={{
-                    background: 'var(--color-surface-2)',
-                    border: '1px solid var(--color-border)',
-                    color: 'var(--color-text)',
-                    transitionDelay: `${i * 0.04 + 0.1}s`,
-                  }}
-                >
-                  {tech}
+                <span key={tech} className="inline-flex items-center gap-2 font-semibold" style={{ color: 'var(--color-text-muted)' }}>
+                  <span style={{ color: 'var(--color-text)' }}>{tech}</span>
+                  {i < coreStack.length - 1 && (
+                    <span aria-hidden="true" style={{ color: 'var(--color-border-strong)' }}>&middot;</span>
+                  )}
                 </span>
               ))}
             </div>

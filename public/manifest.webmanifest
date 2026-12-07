@@ -1,0 +1,21 @@
+{
+  "name": "Mahmud Hasan Ratul — Portfolio",
+  "short_name": "M. H. Ratul",
+  "description": "Portfolio of Mahmud Hasan Ratul — Full-Stack Developer & AI Automation Engineer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import './globals.css';
 import localFont from 'next/font/local';
 import { ThemeProvider } from '@/context/ThemeContext';
 import SmoothCursor from '@/components/ux/SmoothCursor';
+import { SITE_URL, DEFAULT_OG_IMAGE, CORE_KEYWORDS } from '@/lib/seo';
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -18,32 +19,50 @@ const geistMono = localFont({
 });
 
 export const metadata = {
-  metadataBase: new URL('https://ratul-notfound.github.io'),
+  metadataBase: new URL(SITE_URL),
   title: 'Mahmud Hasan Ratul — Full-Stack Developer & AI Automation Engineer',
-  description: 'Executive Portfolio of Mahmud Hasan Ratul. Full-Stack Developer & AI Automation Engineer specializing in High-Performance Web Systems, Autonomous AI Workflows, and Scalable Cloud Architectures.',
-  keywords: [
-    'Mahmud Hasan Ratul',
-    'Full-Stack Developer',
-    'AI Automation Engineer',
-    'Next.js 14',
-    'React Developer',
-    'AI Agent Workflows',
-    'DIUCPC Vice President',
-    'Full Stack Cloud Architect'
-  ],
+  description: 'Portfolio of Mahmud Hasan Ratul — Full-Stack Developer, AI Automation Engineer, and Edge AI Researcher building Next.js web systems, autonomous RAG workflows, and scalable cloud platforms.',
+  keywords: CORE_KEYWORDS,
   authors: [{ name: 'Mahmud Hasan Ratul', url: 'https://github.com/Ratul-NotFound' }],
+  creator: 'Mahmud Hasan Ratul',
+  publisher: 'Mahmud Hasan Ratul',
+  category: 'technology',
+  manifest: '/manifest.webmanifest',
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
     title: 'Mahmud Hasan Ratul — Full-Stack Developer & AI Automation Engineer',
-    description: 'Executive Portfolio of Mahmud Hasan Ratul. Architecting High-Performance Web Applications, Autonomous AI Workflows & Cloud Platforms.',
-    url: '/',
+    description: 'Portfolio of Mahmud Hasan Ratul — Architecting High-Performance Next.js Web Applications, Autonomous AI Workflows & Edge AI Platforms.',
+    url: `${SITE_URL}/`,
     siteName: 'Mahmud Hasan Ratul Portfolio',
     locale: 'en_US',
     type: 'website',
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: 'Mahmud Hasan Ratul — Full-Stack Developer & AI Automation Engineer',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Mahmud Hasan Ratul — Full-Stack Developer & AI Automation Engineer',
     description: 'Architecting High-Performance Web Systems, Autonomous AI Workflows & Edge AI Platforms.',
+    images: [DEFAULT_OG_IMAGE],
   },
   icons: {
     icon: [

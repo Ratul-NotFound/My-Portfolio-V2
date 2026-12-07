@@ -217,24 +217,8 @@ export default function AIAssistant({ data = {} }) {
 
       {isOpen && (
         <div className="w-[calc(100vw-2rem)] max-w-[380px] relative z-50">
-          <div className="flex justify-end pr-6 relative z-20">
-            <div
-              className="px-4 py-1 rounded-t-2xl text-[10px] font-mono font-bold flex items-center gap-1.5 shadow-md relative -mb-[1px]"
-              style={{
-                background: 'var(--color-surface)',
-                borderTop: '1px solid var(--color-border-accent)',
-                borderLeft: '1px solid var(--color-border-accent)',
-                borderRight: '1px solid var(--color-border-accent)',
-                color: 'var(--color-accent)',
-              }}
-            >
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'var(--color-accent)' }} />
-              <span>RATUL AI // GUIDE</span>
-            </div>
-          </div>
-
           <div
-            className="w-full h-[460px] sm:h-[480px] rounded-3xl rounded-tr-none flex flex-col overflow-hidden shadow-2xl relative z-10 border"
+            className="w-full h-[460px] sm:h-[480px] rounded-2xl flex flex-col overflow-hidden shadow-2xl relative z-10 border"
             style={{
               borderColor: 'var(--color-border)',
               background: 'var(--color-surface)',
@@ -255,14 +239,8 @@ export default function AIAssistant({ data = {} }) {
                   <Bot className="w-4 h-4" style={{ color: 'var(--color-accent)' }} />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold font-sans flex items-center gap-1.5" style={{ color: 'var(--color-text)' }}>
-                    <span>Portfolio Guide</span>
-                    <span
-                      className="text-[9px] font-mono px-1.5 py-0.5 rounded font-bold"
-                      style={{ background: 'var(--color-surface-3)', color: 'var(--color-accent)', border: '1px solid var(--color-border-accent)' }}
-                    >
-                      READY
-                    </span>
+                  <h3 className="text-xs font-bold font-sans" style={{ color: 'var(--color-text)' }}>
+                    Portfolio Guide
                   </h3>
                   <p className="text-[10px] font-mono" style={{ color: 'var(--color-text-muted)' }}>Quick Q&amp;A &amp; Navigation</p>
                 </div>
