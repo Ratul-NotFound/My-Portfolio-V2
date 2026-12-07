@@ -4,33 +4,44 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Download, Mail } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './SocialIcons';
 import dynamic from 'next/dynamic';
-const HeroCanvas = dynamic(() => import('./three/HeroCanvas'), { ssr: false });
 import StrokeText from './StrokeText';
 import SectionWrapper from './SectionWrapper';
 import WordRotate from './ux/WordRotate';
 import Magnetic from './ux/Magnetic';
 import { downloadResumeFile } from '@/lib/downloadHelper';
+import { useSyncedPortfolioData } from '@/context/PortfolioContext';
+import { sanitizeHref, sanitizeEmail } from '@/lib/sanitize';
+
+const HeroCanvas = dynamic(() => import('./three/HeroCanvas'), { ssr: false });
 
 const containerVariants = {
-  hidden: { opacity: 0, rotateX: 16, y: 40, scale: 0.92 },
+  hidden: { opacity: 0, y: 20, scale: 0.97 },
   visible: {
-    opacity: 1, rotateX: 0, y: 0, scale: 1,
-    transition: { duration: 0.9, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.14, delayChildren: 1.1 }
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1], staggerChildren: 0.08, delayChildren: 0.1 }
   }
 };
+
 const itemVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.94 },
-  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } }
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }
 };
 
-export default function Hero({ personInfo = {} }) {
-  const [fontSize, setFontSize] = useState(120);
+export default function Hero({ personInfo: propPersonInfo = {} }) {
+  const syncedData = useSyncedPortfolioData();
+  const personInfo = (syncedData?.personInfo && Object.keys(syncedData.personInfo).length > 0)
+    ? syncedData.personInfo
+    : propPersonInfo;
+
+  const [fontSize, setFontSize] = useState(96);
 
   useEffect(() => {
     const handleResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      let size = 120;
+      let size = 112;
       if (w < 380) size = 42;
       else if (w < 480) size = 50;
       else if (w < 640) size = 64;
@@ -40,7 +51,6 @@ export default function Hero({ personInfo = {} }) {
       else if (w < 1600) size = 112;
       else size = Math.min(130, Math.floor(w * 0.07));
 
-      // Height-aware constraint for Nest Hub (600px height) & Nest Hub Max (800px height)
       if (h <= 650) {
         size = Math.min(size, 58);
       } else if (h <= 820) {
@@ -49,37 +59,47 @@ export default function Hero({ personInfo = {} }) {
       setFontSize(size);
     };
     handleResize();
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const resumeLink = personInfo.resumeUrl || '/Mahmud_Hasan_Ratul_CV.pdf';
+  const name = personInfo.name || 'Mahmud Hasan Ratul';
+  const role = personInfo.title || personInfo.role || 'Full-Stack Developer & AI Automation Engineer';
+  const resumeLink = sanitizeHref(personInfo.resumeUrl, '/Mahmud_Hasan_Ratul_CV.pdf');
   const tagline = personInfo.tagline || 'Building high-performance web systems, autonomous AI automation pipelines, and enterprise RAG document intelligence platforms.';
-  const githubLink = personInfo.github || 'https://github.com/Ratul-NotFound';
-  const linkedinLink = personInfo.linkedin || 'https://www.linkedin.com/in/mahmud-hasan-ratul';
-  const emailLink = personInfo.email ? `mailto:${personInfo.email}` : 'mailto:mhratul.dev@gmail.com';
+  const githubLink = sanitizeHref(personInfo.github, 'https://github.com/Ratul-NotFound');
+  const linkedinLink = sanitizeHref(personInfo.linkedin, 'https://www.linkedin.com/in/mahmud-hasan-ratul');
+  const safeEmail = sanitizeEmail(personInfo.email, 'mhratul.dev@gmail.com');
+  const emailLink = `mailto:${safeEmail}`;
 
   return (
     <SectionWrapper id="hero" variant="recede" className="min-h-[100svh]">
       {/* 3D Background Canvas */}
       <HeroCanvas />
 
-      {/* Ambient Spotlight — clamped to viewport to prevent horizontal overflow */}
+      {/* Ambient Spotlight */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 blur-[120px] rounded-full pointer-events-none z-0 opacity-50 animate-pulse"
-        style={{ 
-          backgroundColor: 'rgba(56,189,248,0.12)',
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 blur-[120px] rounded-full pointer-events-none z-0 opacity-50"
+        style={{
+          backgroundColor: 'var(--color-accent-glow)',
           width: 'clamp(200px, 50vw, 500px)',
           height: 'clamp(120px, 30vw, 300px)',
         }}
       />
 
-      <motion.div className="w-full flex flex-col justify-center items-center relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-4 sm:py-6" style={{ isolation: 'isolate' }}>
+      <motion.div
+        className="w-full flex flex-col justify-center items-center relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-4 sm:py-6"
+        style={{ isolation: 'isolate' }}
+      >
+        {/* Semantic H1 for accessibility and SEO */}
+        <h1 className="sr-only">
+          {name} — {role}
+        </h1>
+
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          style={{ transformStyle: 'preserve-3d' }}
           className="w-full space-y-3 sm:space-y-5 lg:space-y-6"
         >
           {/* Status Pill */}
@@ -90,7 +110,7 @@ export default function Hero({ personInfo = {} }) {
                 <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: 'var(--color-accent)' }} />
               </span>
               <span style={{ color: 'var(--color-text)' }} className="truncate">
-                <WordRotate words={['Full Stack Developer', 'AI & Automation Engineer', 'Full-Stack Architect', 'DIUCPC VP Leader']} duration={2600} />
+                <WordRotate words={['Full-Stack Developer', 'AI & Automation Engineer', 'Full-Stack Architect', 'DIUCPC VP Leader']} duration={2600} />
               </span>
             </div>
           </motion.div>
@@ -98,20 +118,20 @@ export default function Hero({ personInfo = {} }) {
           {/* Animated Name */}
           <motion.div variants={itemVariants} className="w-full py-0.5 sm:py-2 flex justify-center">
             <StrokeText
-              text={personInfo.name || 'Mahmud Hasan Ratul'}
+              text={name}
               strokeColor="var(--color-accent)"
               fillColor="var(--color-text)"
               strokeWidth={fontSize < 70 ? 1 : 1.5}
-              drawDuration={1.5}
-              fillDelay={0.2}
-              stagger={0.05}
+              drawDuration={0.95}
+              fillDelay={0.1}
+              stagger={0.03}
               ease="power2.out"
               trigger="mount"
               fillMode="wipe"
               fontSize={fontSize}
               fontWeight={900}
               letterSpacing={fontSize < 70 ? -1 : -3}
-              delay={1.15}
+              delay={0.2}
             />
           </motion.div>
 
@@ -124,24 +144,26 @@ export default function Hero({ personInfo = {} }) {
 
           {/* CTA Buttons */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-4 pt-1 sm:pt-2">
-            <Magnetic>
+            <Magnetic className="w-full sm:w-auto">
               <a
                 href="#projects"
-                className="w-full sm:w-auto px-7 py-3 rounded-2xl font-mono font-bold text-sm flex items-center justify-center gap-2 group cursor-pointer transition-all"
-                style={{ background: 'var(--color-accent)', color: '#000', boxShadow: '0 0 25px rgba(56,189,248,0.35)' }}
-                onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
-                onMouseLeave={e => e.currentTarget.style.opacity = '1'}
+                className="w-full sm:w-auto px-7 py-3 rounded-2xl font-mono font-bold text-sm flex items-center justify-center gap-2 group cursor-pointer transition-opacity hover:opacity-90"
+                style={{
+                  background: 'var(--color-accent)',
+                  color: 'var(--color-accent-contrast)',
+                  boxShadow: '0 0 25px var(--color-accent-glow)'
+                }}
               >
                 <span>Explore Projects</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </a>
             </Magnetic>
 
-            <Magnetic>
+            <Magnetic className="w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => downloadResumeFile(resumeLink, 'Mahmud_Hasan_Ratul_Resume.pdf')}
-                className="w-full sm:w-auto px-7 py-3 rounded-2xl glass-panel font-mono font-bold text-sm flex items-center justify-center gap-2 group cursor-pointer transition-all"
+                className="w-full sm:w-auto px-7 py-3 rounded-2xl glass-panel font-mono font-bold text-sm flex items-center justify-center gap-2 group cursor-pointer transition-all hover:border-accent"
                 style={{ color: 'var(--color-text)' }}
               >
                 <Download className="w-4 h-4 group-hover:scale-110 transition-transform" style={{ color: 'var(--color-accent)' }} />
@@ -161,7 +183,7 @@ export default function Hero({ personInfo = {} }) {
                 key={label}
                 href={href}
                 target={label !== 'Email' ? '_blank' : undefined}
-                rel="noopener noreferrer"
+                rel={label !== 'Email' ? 'noopener noreferrer' : undefined}
                 className="p-3 rounded-xl glass-button transition-colors"
                 style={{ color: 'var(--color-text-muted)' }}
                 aria-label={label}

@@ -1,6 +1,6 @@
 -- ====================================================================
 -- SUPABASE DATABASE SCHEMA FOR MAHMUD HASAN RATUL'S PORTFOLIO (V2)
--- Copy and paste this script into your Supabase SQL Editor:
+-- Authoritative schema — run in Supabase SQL Editor:
 -- https://supabase.com/dashboard/project/_/sql
 -- ====================================================================
 
@@ -8,18 +8,21 @@
 CREATE TABLE IF NOT EXISTS public.person_info (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL DEFAULT 'Mahmud Hasan Ratul',
-  title TEXT DEFAULT 'Full-Stack Software & Edge AI Engineer',
-  role TEXT DEFAULT 'Full-Stack Software & Edge AI Engineer',
-  tagline TEXT DEFAULT 'Building high-performance web systems, low-latency Edge AI nodes, and enterprise RAG document intelligence platforms.',
-  about TEXT DEFAULT 'I specialize in architecting high-throughput full-stack web applications and low-latency Edge AI hardware systems. My work spans building modern React/Next.js production platforms, engineering RAG document vector search engines, and deploying quantized neural networks onto microcontrollers.',
+  title TEXT DEFAULT 'Full-Stack Developer & AI Automation Engineer',
+  role TEXT DEFAULT 'Full-Stack Developer & AI Automation Engineer',
+  tagline TEXT DEFAULT 'Building high-performance web systems, autonomous AI automation pipelines, and enterprise RAG document intelligence platforms.',
+  aboutHeadline TEXT DEFAULT 'Architecting high-performance web systems and autonomous AI workflows.',
+  status TEXT DEFAULT 'Available for Roles',
+  about TEXT DEFAULT 'I specialize in architecting high-throughput full-stack web applications and low-latency Edge AI hardware systems.',
   bio TEXT DEFAULT 'Full-Stack Software Engineer & Edge AI Researcher specializing in Next.js, React, Node.js, C++, and PyTorch.',
+  skills TEXT[] DEFAULT ARRAY['Next.js 14', 'React', 'TypeScript', 'Python', 'LangChain & RAG', 'Edge AI / TinyML', 'Tailwind CSS'],
   email TEXT DEFAULT 'mhratul.dev@gmail.com',
   location TEXT DEFAULT 'Savar, Dhaka, Bangladesh',
   avatar TEXT DEFAULT '/images/profile/Profile Pic Without BG.png',
   resumeUrl TEXT DEFAULT '/Mahmud_Hasan_Ratul_CV.pdf',
   github TEXT DEFAULT 'https://github.com/Ratul-NotFound',
-  linkedin TEXT DEFAULT 'https://linkedin.com/in/ratul-notfound',
-  twitter TEXT DEFAULT 'https://twitter.com',
+  linkedin TEXT DEFAULT 'https://www.linkedin.com/in/mahmud-hasan-ratul',
+  twitter TEXT DEFAULT 'https://twitter.com/ratul_dev',
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -34,9 +37,9 @@ CREATE TABLE IF NOT EXISTS public.projects (
   longDesc TEXT,
   tech TEXT DEFAULT 'Next.js 14, React, Node.js, PostgreSQL',
   githubUrl TEXT DEFAULT 'https://github.com/Ratul-NotFound',
-  liveUrl TEXT DEFAULT 'https://vercel.com',
-  image TEXT DEFAULT '/images/projects/sipprq1.png',
-  gallery TEXT DEFAULT '/images/projects/sipprq1.png',
+  liveUrl TEXT DEFAULT '',
+  image TEXT DEFAULT '/tech1.jpg',
+  gallery TEXT DEFAULT '/tech1.jpg\n/tech2.JPG',
   metrics TEXT DEFAULT '95+ Lighthouse Score | 120ms Latency',
   time TEXT DEFAULT 'Q3 2024',
   featured BOOLEAN DEFAULT TRUE,
@@ -49,10 +52,12 @@ CREATE TABLE IF NOT EXISTS public.experiences (
   role TEXT NOT NULL,
   organization TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Internship',
+  type TEXT DEFAULT 'Internship',
   period TEXT NOT NULL DEFAULT '2023 - Present',
   startYear TEXT DEFAULT '2023',
   endYear TEXT DEFAULT 'Present',
   logo TEXT DEFAULT '/tech1.jpg',
+  description TEXT DEFAULT '',
   bullets TEXT DEFAULT 'Delivered 15+ production apps using Next.js and PostgreSQL.\nOptimized frontend performance achieving 95+ Lighthouse scores.',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -80,6 +85,7 @@ CREATE TABLE IF NOT EXISTS public.tech_skills (
   category TEXT NOT NULL DEFAULT 'frontend',
   level TEXT DEFAULT 'Expert',
   proficiency INT DEFAULT 90,
+  icon TEXT DEFAULT '',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -88,6 +94,7 @@ CREATE TABLE IF NOT EXISTS public.stats (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   label TEXT NOT NULL,
   value TEXT NOT NULL,
+  description TEXT DEFAULT '',
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -106,12 +113,14 @@ CREATE TABLE IF NOT EXISTS public.education (
 CREATE TABLE IF NOT EXISTS public.research_papers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
-  domain TEXT DEFAULT 'AgriTech & Environment 🌾',
+  domain TEXT DEFAULT 'AgriTech & Environment',
   mlTech TEXT DEFAULT 'TinyML / Signal Processing',
   venue TEXT DEFAULT 'IEEE Edge AI (2024)',
   year TEXT DEFAULT '2024',
+  hardware TEXT DEFAULT 'ESP32-S3 / Cortex-M4',
+  metrics TEXT DEFAULT '94.2% Accuracy • 32KB RAM',
   abstract TEXT NOT NULL,
-  pdfUrl TEXT DEFAULT '/research/paper1.pdf',
+  pdfUrl TEXT DEFAULT '',
   doi TEXT DEFAULT '10.1109/IEEE.2024.1042',
   citation TEXT DEFAULT 'Ratul, M. H. et al. (2024).',
   created_at TIMESTAMPTZ DEFAULT NOW()
@@ -129,7 +138,25 @@ CREATE TABLE IF NOT EXISTS public.messages (
 );
 
 -- ====================================================================
--- ROW LEVEL SECURITY (RLS) POLICIES (Allow Read & Admin Write)
+-- IDEMPOTENT COLUMN MIGRATIONS FOR EXISTING DATABASES
+-- Ensures legacy tables receive newly added fields without data loss.
+-- ====================================================================
+ALTER TABLE public.person_info ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'Full-Stack Developer & AI Automation Engineer';
+ALTER TABLE public.person_info ADD COLUMN IF NOT EXISTS aboutheadline TEXT DEFAULT 'Architecting high-performance web systems and autonomous AI workflows.';
+ALTER TABLE public.person_info ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Available for Roles';
+ALTER TABLE public.person_info ADD COLUMN IF NOT EXISTS skills TEXT[] DEFAULT ARRAY['Next.js 14', 'React', 'TypeScript', 'Python', 'LangChain & RAG', 'Edge AI / TinyML', 'Tailwind CSS'];
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'LIVE DEMO';
+ALTER TABLE public.experiences ADD COLUMN IF NOT EXISTS type TEXT DEFAULT 'Internship';
+ALTER TABLE public.experiences ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';
+ALTER TABLE public.tech_skills ADD COLUMN IF NOT EXISTS icon TEXT DEFAULT '';
+ALTER TABLE public.stats ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';
+ALTER TABLE public.research_papers ADD COLUMN IF NOT EXISTS hardware TEXT DEFAULT 'ESP32-S3 / Cortex-M4';
+ALTER TABLE public.research_papers ADD COLUMN IF NOT EXISTS metrics TEXT DEFAULT '94.2% Accuracy • 32KB RAM';
+
+-- ====================================================================
+-- ROW LEVEL SECURITY (RLS) POLICIES (Least Privilege)
+-- Public read-only for portfolio content; Public insert-only for messages;
+-- Authenticated admin-only writes/deletes and inbox reads.
 -- ====================================================================
 ALTER TABLE public.person_info ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
@@ -141,32 +168,51 @@ ALTER TABLE public.education ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.research_papers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 
--- Drop existing policies if they exist (prevents 42710 already exists error)
-DROP POLICY IF EXISTS "Public All person_info" ON public.person_info;
-DROP POLICY IF EXISTS "Public All projects" ON public.projects;
-DROP POLICY IF EXISTS "Public All experiences" ON public.experiences;
-DROP POLICY IF EXISTS "Public All activities" ON public.activities;
-DROP POLICY IF EXISTS "Public All tech_skills" ON public.tech_skills;
-DROP POLICY IF EXISTS "Public All stats" ON public.stats;
-DROP POLICY IF EXISTS "Public All education" ON public.education;
-DROP POLICY IF EXISTS "Public All research_papers" ON public.research_papers;
-DROP POLICY IF EXISTS "Public All messages" ON public.messages;
+-- Drop any legacy or previously applied policies on all portfolio tables
+DO $$
+DECLARE pol RECORD;
+BEGIN
+  FOR pol IN
+    SELECT schemaname, tablename, policyname
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename IN (
+        'person_info', 'projects', 'experiences', 'activities',
+        'tech_skills', 'stats', 'education', 'research_papers', 'messages'
+      )
+  LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', pol.policyname, pol.schemaname, pol.tablename);
+  END LOOP;
+END $$;
 
--- Create Public All Policies
-CREATE POLICY "Public All person_info" ON public.person_info FOR ALL USING (true);
-CREATE POLICY "Public All projects" ON public.projects FOR ALL USING (true);
-CREATE POLICY "Public All experiences" ON public.experiences FOR ALL USING (true);
-CREATE POLICY "Public All activities" ON public.activities FOR ALL USING (true);
-CREATE POLICY "Public All tech_skills" ON public.tech_skills FOR ALL USING (true);
-CREATE POLICY "Public All stats" ON public.stats FOR ALL USING (true);
-CREATE POLICY "Public All education" ON public.education FOR ALL USING (true);
-CREATE POLICY "Public All research_papers" ON public.research_papers FOR ALL USING (true);
-CREATE POLICY "Public All messages" ON public.messages FOR ALL USING (true);
+-- Public Read Policies (Content Tables)
+CREATE POLICY "Public Read person_info" ON public.person_info FOR SELECT USING (true);
+CREATE POLICY "Public Read projects" ON public.projects FOR SELECT USING (true);
+CREATE POLICY "Public Read experiences" ON public.experiences FOR SELECT USING (true);
+CREATE POLICY "Public Read activities" ON public.activities FOR SELECT USING (true);
+CREATE POLICY "Public Read tech_skills" ON public.tech_skills FOR SELECT USING (true);
+CREATE POLICY "Public Read stats" ON public.stats FOR SELECT USING (true);
+CREATE POLICY "Public Read education" ON public.education FOR SELECT USING (true);
+CREATE POLICY "Public Read research_papers" ON public.research_papers FOR SELECT USING (true);
+
+-- Authenticated Write Policies (Content Tables)
+CREATE POLICY "Auth Write person_info" ON public.person_info FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write projects" ON public.projects FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write experiences" ON public.experiences FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write activities" ON public.activities FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write tech_skills" ON public.tech_skills FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write stats" ON public.stats FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write education" ON public.education FOR ALL TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Auth Write research_papers" ON public.research_papers FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+-- Messages Inbox: Anyone can submit (INSERT), ONLY authenticated admin can SELECT/UPDATE/DELETE
+CREATE POLICY "Public Submit Messages" ON public.messages FOR INSERT WITH CHECK (true);
+CREATE POLICY "Auth Manage Messages" ON public.messages FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 -- ====================================================================
--- STORAGE BUCKET CREATION (For Image & Document Uploads)
+-- STORAGE BUCKET (Public read; Authenticated uploads/deletes)
 -- ====================================================================
-INSERT INTO storage.buckets (id, name, public) 
+INSERT INTO storage.buckets (id, name, public)
 VALUES ('portfolio-images', 'portfolio-images', true)
 ON CONFLICT (id) DO UPDATE SET public = true;
 
@@ -174,111 +220,11 @@ DROP POLICY IF EXISTS "Public Read Portfolio Images" ON storage.objects;
 DROP POLICY IF EXISTS "Public Upload Portfolio Images" ON storage.objects;
 DROP POLICY IF EXISTS "Public Update Portfolio Images" ON storage.objects;
 DROP POLICY IF EXISTS "Public Delete Portfolio Images" ON storage.objects;
+DROP POLICY IF EXISTS "Auth Upload Portfolio Images" ON storage.objects;
+DROP POLICY IF EXISTS "Auth Update Portfolio Images" ON storage.objects;
+DROP POLICY IF EXISTS "Auth Delete Portfolio Images" ON storage.objects;
 
 CREATE POLICY "Public Read Portfolio Images" ON storage.objects FOR SELECT USING (bucket_id = 'portfolio-images');
-CREATE POLICY "Public Upload Portfolio Images" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'portfolio-images');
-CREATE POLICY "Public Update Portfolio Images" ON storage.objects FOR UPDATE USING (bucket_id = 'portfolio-images');
-CREATE POLICY "Public Delete Portfolio Images" ON storage.objects FOR DELETE USING (bucket_id = 'portfolio-images');
-
--- ====================================================================
--- INITIAL SEED DATA
--- ====================================================================
-INSERT INTO public.person_info (name, title, tagline, email, location, avatar, resumeUrl, github, linkedin)
-VALUES (
-  'Mahmud Hasan Ratul',
-  'Full-Stack & Edge AI Architect',
-  'Building high-performance web systems, low-latency Edge AI nodes, and enterprise RAG document intelligence platforms.',
-  'mhratul.dev@gmail.com',
-  'Savar, Dhaka, Bangladesh',
-  '/images/profile/Profile Pic Without BG.png',
-  '/Mahmud_Hasan_Ratul_CV.pdf',
-  'https://github.com/Ratul-NotFound',
-  'https://linkedin.com/in/ratul-notfound'
-) ON CONFLICT DO NOTHING;
-
-INSERT INTO public.stats (label, value) VALUES
-('Production Apps', '15+'),
-('GitHub Commits', '1,400+'),
-('Research Papers', '04'),
-('Tech Stacks Mastered', '12+')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.education (degree, institution, period, cgpa, details) VALUES
-('B.Sc. in Computer Science & Engineering', 'Daffodil International University (DIU)', '2021 - Present', '3.85 / 4.00', 'Specializing in Intelligent Systems & High-Performance Distributed Architectures.')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.projects (title, category, status, description, longDesc, tech, githubUrl, liveUrl, image, gallery, metrics, time, featured) VALUES
-(
-  'SIPPRQ - Next.js AI Prompt & Code Platform',
-  'Full-Stack Web App',
-  'LIVE DEMO',
-  'Production AI prompt engineering platform with serverless API, dynamic code snippet generation, and vector RAG search.',
-  'SIPPRQ is a high-performance web platform built with Next.js 14, React, TailwindCSS, and PostgreSQL. It features AI prompt optimization, serverless code execution benchmarks, and RAG document search.',
-  'Next.js 14, React, TailwindCSS, PostgreSQL, Serverless AI',
-  'https://github.com/Ratul-NotFound/SIPPRQ',
-  'https://sipprq.vercel.app',
-  '/images/projects/sipprq1.png',
-  '/images/projects/sipprq1.png\n/images/projects/sipprq2.png',
-  '95+ Lighthouse Score | 120ms Latency',
-  'Q3 2024',
-  TRUE
-),
-(
-  'Edge-AI Acoustic Feature Pipeline',
-  'AI & Embedded IoT',
-  'COMPLETED',
-  'C++ feature extraction pipeline for ESP32-S3 microcontrollers enabling real-time edge acoustic anomaly detection.',
-  'Engineered low-latency C++ signal processing pipelines extracting MFCC acoustic features directly on ESP32-S3 microcontrollers with memory footprint under 32KB RAM.',
-  'C++, ESP32-S3, TinyML, PyTorch, DSP',
-  'https://github.com/Ratul-NotFound',
-  'https://github.com/Ratul-NotFound',
-  '/tech1.jpg',
-  '/tech1.jpg',
-  '32KB RAM Footprint | 15ms Inference',
-  'Jan 2024 - Present',
-  TRUE
-) ON CONFLICT DO NOTHING;
-
-INSERT INTO public.experiences (role, organization, category, period, logo, bullets) VALUES
-(
-  'Full-Stack Software Engineering Intern',
-  'Tech Product Solutions',
-  'Internship',
-  '2023 - Present',
-  '/cpc1.jpg',
-  'Delivered 15+ production applications using Next.js, Node.js, and PostgreSQL.\nOptimized frontend performance achieving 95+ Lighthouse benchmark scores.'
-),
-(
-  'Vice President & Lead Tech Director',
-  'Daffodil International University Computer Programming Club (DIUCPC)',
-  'Volunteering',
-  '2023 - Present',
-  '/vp.jpg',
-  'Mentored over 500+ student developers in algorithms and web technologies.\nCo-led logistics for ICPC Dhaka Regional 2024 hosted at DIU campus.'
-) ON CONFLICT DO NOTHING;
-
-INSERT INTO public.activities (title, category, role, year, impact, stat, tag, img, gallery, "desc") VALUES
-(
-  'DIU Blood Donors Club (DIU BDC)',
-  'University Events',
-  'Executive Member & Lead Organizer',
-  '2022 - Present',
-  '500+ Donors Registered • 12 On-Campus Drives',
-  '500+ Donors',
-  'Campus Leadership',
-  '/cpc1.jpg',
-  '/cpc1.jpg\n/tech2.JPG',
-  'Led executive operations for campus-wide emergency blood donation drives. Coordinated with regional blood banks and registered 500+ verified student donors across 12 physical campaigns.'
-),
-(
-  'DIU CPC Take-Off Programming Contest',
-  'University Events',
-  'Judge & Problem Setter',
-  '2023',
-  '500+ Competitors • 8 Original Problems Authored',
-  '500+ Competitors',
-  'Competitive Programming',
-  '/tech2.JPG',
-  '/tech2.JPG\n/icpc1.jpg',
-  'Authored and calibrated algorithmic problem sets covering graph theory, dynamic programming, and data structures. Supervised live test cases and judge arena operations.'
-) ON CONFLICT DO NOTHING;
+CREATE POLICY "Auth Upload Portfolio Images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'portfolio-images');
+CREATE POLICY "Auth Update Portfolio Images" ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'portfolio-images');
+CREATE POLICY "Auth Delete Portfolio Images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'portfolio-images');

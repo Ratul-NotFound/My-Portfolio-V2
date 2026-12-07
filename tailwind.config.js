@@ -8,39 +8,39 @@ module.exports = {
   ],
   theme: {
     screens: {
-      // Custom extra-small breakpoint for phones under 475px
-      'xs': '475px',
-      'sm': '640px',
-      'md': '768px',
-      'lg': '1024px',
-      'xl': '1280px',
+      xs: '475px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
       '2xl': '1536px',
     },
     extend: {
       colors: {
-        deep: "var(--bg-deep)",
-        canvas: "var(--bg-canvas)",
-        surface: "var(--bg-surface)",
-        "surface-hover": "var(--bg-surface-hover)",
-        sand: "var(--text-primary)",
+        deep: "var(--color-bg)",
+        canvas: "var(--color-bg)",
+        surface: "var(--color-surface)",
+        "surface-2": "var(--color-surface-2)",
+        "surface-3": "var(--color-surface-3)",
+        "surface-hover": "var(--color-surface-2)",
+        text: "var(--color-text)",
+        "text-muted": "var(--color-text-muted)",
+        "secondary-text": "var(--color-text-muted)",
+        "muted-text": "var(--color-text-faint)",
+        border: "var(--color-border)",
+        sand: "var(--color-text)",
+        accent: "rgb(var(--color-accent-rgb) / <alpha-value>)",
         skyblue: {
-          500: "var(--accent-skyblue)",
-          600: "var(--accent-skyblue-hover)",
-          400: "#7dd3fc"
+          500: "var(--color-accent)",
+          600: "var(--color-accent-dark)",
+          400: "#7dd3fc",
         },
-        "secondary-text": "var(--text-secondary)",
-        "muted-text": "var(--text-muted)"
       },
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"]
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
+        display: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
-      // Perspective utilities for 3D section transitions
-      perspective: {
-        '1000': '1000px',
-        '1200': '1200px',
-        '1400': '1400px',
-      }
     },
   },
   plugins: [],

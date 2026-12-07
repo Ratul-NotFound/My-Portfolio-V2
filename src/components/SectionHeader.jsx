@@ -2,31 +2,26 @@
 import { useReveal } from '@/hooks/useReveal';
 
 export default function SectionHeader({ number = '01', category = '', title = '', highlight = '' }) {
-  const [ref, inView] = useReveal({ threshold: 0.15, rootMargin: '-40px' });
+  const [ref, inView] = useReveal({ threshold: 0.08, rootMargin: '40px' });
 
   return (
     <div
       ref={ref}
-      className={`reveal text-center mx-auto glass-panel${inView ? ' in-view' : ''}`}
-      style={{ 
+      className={`reveal text-center mx-auto ${inView ? 'in-view' : ''}`}
+      style={{
         maxWidth: 'var(--container-inner)',
         width: '100%',
         marginBottom: 'var(--gap-lg)',
         paddingTop: 'var(--gap-sm)',
-        borderRadius: '9999px',
-        background: 'transparent',
-        border: 'none',
-        backdropFilter: 'none',
-        WebkitBackdropFilter: 'none',
       }}
     >
       {/* Category Pill */}
       <div
         className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full font-mono glass-panel"
-        style={{ 
+        style={{
           fontSize: 'var(--text-xs)',
-          border: '1px solid var(--color-border-strong, rgba(255,255,255,0.12))',
-          boxShadow: '0 0 20px rgba(56, 189, 248, 0.12)',
+          border: '1px solid var(--color-border-strong)',
+          boxShadow: '0 0 20px var(--color-accent-glow)',
         }}
       >
         <span style={{ color: 'var(--color-accent)', fontWeight: 700 }}>{number} {"//"}</span>

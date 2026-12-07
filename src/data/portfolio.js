@@ -8,15 +8,15 @@ export const personInfo = {
   github: "https://github.com/Ratul-NotFound",
   linkedin: "https://www.linkedin.com/in/mahmud-hasan-ratul",
   twitter: "https://twitter.com/ratul_dev",
-  resumeUrl: "/arcipta.pdf",
-  avatar: "/images/profile/pp2.png"
+  resumeUrl: "/Mahmud_Hasan_Ratul_CV.pdf",
+  avatar: "/images/profile/Profile Pic Without BG.png"
 };
 
 export const stats = [
-  { label: "Production Apps", value: "15+" },
-  { label: "Research Papers", value: "04" },
-  { label: "Competitions Won", value: "08" },
-  { label: "Code Commits", value: "1,400+" }
+  { label: "Production Apps", value: "15+", description: "Next.js & Full-Stack Systems" },
+  { label: "Research Papers", value: "04", description: "Edge AI, RAG & Computer Vision" },
+  { label: "Competitions Won", value: "08", description: "National & International Contests" },
+  { label: "Code Commits", value: "1,400+", description: "Open-Source & Production Repos" }
 ];
 
 export const education = [

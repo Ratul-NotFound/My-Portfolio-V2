@@ -5,16 +5,12 @@ import { useRef, useEffect, useState } from 'react';
 export default function SectionWrapper({ children, className = '', id = '', variant = 'deck-rise' }) {
   const sectionRef = useRef(null);
   const innerRef = useRef(null);
-  const [inView, setInView] = useState(variant === 'hero' || id === 'hero');
+  const isHero = variant === 'hero' || variant === 'recede' || id === 'hero';
+  const [inView, setInView] = useState(isHero);
 
   useEffect(() => {
     const el = innerRef.current;
-    if (!el || typeof window === 'undefined' || !('IntersectionObserver' in window)) {
-      setInView(true);
-      return;
-    }
-    // Hero is always visible — no reveal delay needed
-    if (id === 'hero' || variant === 'recede') {
+    if (isHero || !el || typeof window === 'undefined' || !('IntersectionObserver' in window)) {
       setInView(true);
       return;
     }
@@ -26,7 +22,7 @@ export default function SectionWrapper({ children, className = '', id = '', vari
           observer.unobserve(el);
         }
       },
-      { threshold: 0.05, rootMargin: '120px' }
+      { threshold: 0.02, rootMargin: '140px' }
     );
 
     observer.observe(el);
@@ -34,30 +30,27 @@ export default function SectionWrapper({ children, className = '', id = '', vari
       if (el) observer.unobserve(el);
       observer.disconnect();
     };
-  }, [id, variant]);
-
-  const isHero = id === 'hero' || variant === 'recede';
+  }, [isHero]);
 
   return (
     <section
       ref={sectionRef}
       id={id}
-      className={`relative w-full min-h-screen flex flex-col justify-center items-center overflow-x-hidden ${className}`}
+      className={`relative w-full min-h-screen flex flex-col justify-center items-center ${className}`}
       style={{
-        willChange: 'auto',
+        overflowX: 'clip',
         paddingTop: isHero
-          ? 'clamp(3.75rem, 4vh + 2.5rem, 5.5rem)'
+          ? 'clamp(4.25rem, 4vh + 2.5rem, 5.75rem)'
           : 'var(--section-py)',
         paddingBottom: isHero
           ? 'clamp(1.5rem, 3vh, 3.5rem)'
           : 'var(--section-py)',
-        contain: isHero ? 'none' : 'layout style',
       }}
     >
       <div
         ref={innerRef}
         className={[
-          'h-full flex flex-col justify-center items-center relative z-10 transform-gpu w-full overflow-visible',
+          'h-full flex flex-col justify-center items-center relative z-10 w-full overflow-visible',
           isHero ? 'variant-hero' : `section-reveal-wrap ${inView ? 'in-view' : ''}`,
         ].join(' ')}
         style={

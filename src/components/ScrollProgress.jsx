@@ -8,13 +8,9 @@ export default function ScrollProgress() {
 
   useEffect(() => {
     let rafId = null;
-    let lastY = -1;
 
     const update = () => {
       const scrollY = window.scrollY || window.pageYOffset || 0;
-      if (Math.abs(scrollY - lastY) < 1) return;
-      lastY = scrollY;
-
       const docH = (document.documentElement.scrollHeight || document.body.scrollHeight) - window.innerHeight;
       const progress = docH > 0 ? Math.min(1, Math.max(0, scrollY / docH)) : 0;
 
@@ -26,7 +22,7 @@ export default function ScrollProgress() {
       }
     };
 
-    const onScroll = () => {
+    const scheduleUpdate = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         update();
@@ -34,21 +30,32 @@ export default function ScrollProgress() {
       });
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(scheduleUpdate);
+      resizeObserver.observe(document.documentElement);
+    }
+
     update();
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      resizeObserver?.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
   return (
     <>
-      {/* Top Reading Progress Bar */}
+      {/* Top Reading Progress Bar (z-[60] stays visible above Navbar) */}
       <div
         suppressHydrationWarning
-        className="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none origin-left"
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-[2.5px] z-[60] pointer-events-none origin-left"
         style={{ background: 'transparent' }}
       >
         <div
@@ -58,30 +65,27 @@ export default function ScrollProgress() {
             transform: 'scaleX(0)',
             backgroundColor: 'var(--color-accent)',
             boxShadow: '0 0 10px var(--color-accent)',
-            willChange: 'transform',
-            transition: 'transform 0.05s linear',
           }}
         />
       </div>
 
       {/* Floating Side Track Scroll Indicator */}
-      <div 
+      <div
         suppressHydrationWarning
+        aria-hidden="true"
         className="fixed right-3.5 top-1/2 -translate-y-1/2 w-1.5 h-24 rounded-full backdrop-blur-md z-40 hidden sm:block pointer-events-none p-0.5 overflow-hidden shadow-lg"
         style={{
           background: 'var(--color-surface-2)',
           border: '1px solid var(--color-border)',
         }}
       >
-        <div 
+        <div
           ref={sideBarRef}
           className="w-full h-full rounded-full origin-top transform-gpu"
-          style={{ 
+          style={{
             transform: 'scaleY(0.05)',
             backgroundColor: 'var(--color-accent)',
             boxShadow: '0 0 8px var(--color-accent)',
-            willChange: 'transform',
-            transition: 'transform 0.05s linear',
           }}
         />
       </div>

@@ -2,23 +2,22 @@
 import { useRef, useEffect } from 'react';
 
 export default function ParticleText({
-  text = "Mahmud Hasan Ratul",
+  text = 'Mahmud Hasan Ratul',
   particleSize = 2,
   density = 4,
-  color = "#f4efe6",
-  highlightColor = "#38bdf8",
+  color = '#f4efe6',
+  highlightColor = '#38bdf8',
   scatter = 150,
   gatherDuration = 1400,
   stagger = 300,
   pointerRepel = 40,
   repelRadius = 100,
   idleDrift = 0.5,
-  trigger = "hover",
-  fontSize = "clamp(2.5rem, 7vw, 6rem)",
+  fontSize = 'clamp(2.5rem, 7vw, 6rem)',
   fontWeight = 800,
-  fontFamily = "Inter, sans-serif",
+  fontFamily = 'Inter, sans-serif',
   glow = true,
-  className = ""
+  className = ''
 }) {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
@@ -29,43 +28,42 @@ export default function ParticleText({
     if (!canvas || !container) return;
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let animationFrameId;
+    if (!ctx) return;
+
+    let animationFrameId = null;
     let particles = [];
-    let mouse = { x: -9999, y: -9999, isOver: false };
+    const mouse = { x: -9999, y: -9999, isOver: false };
     let startTime = Date.now();
+    let isVisible = true;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const handleResize = () => {
-      const width = container.clientWidth;
-      const height = container.clientHeight;
-      if (width === 0 || height === 0) return;
+    const calculateFontSize = (width) => {
+      if (typeof fontSize === 'number') return fontSize;
+      if (width < 640) return Math.min(width / 6.5, 48);
+      if (width < 1024) return Math.min(width / 8, 72);
+      return Math.min(width / 9, 96);
+    };
 
-      canvas.width = width;
-      canvas.height = height;
-
-      initParticles(width, height);
+    const drawStaticText = (width, height) => {
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = `${fontWeight} ${calculateFontSize(width)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(text, width / 2, height / 2);
     };
 
     const initParticles = (width, height) => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Measure font size string (e.g. clamp or px)
-      let calculatedFontSize = 72;
-      if (typeof fontSize === 'number') {
-        calculatedFontSize = fontSize;
-      } else if (width < 640) {
-        calculatedFontSize = Math.min(width / 6.5, 48);
-      } else if (width < 1024) {
-        calculatedFontSize = Math.min(width / 8, 72);
-      } else {
-        calculatedFontSize = Math.min(width / 9, 96);
+      if (prefersReducedMotion) {
+        drawStaticText(width, height);
+        return;
       }
 
-      ctx.font = `${fontWeight} ${calculatedFontSize}px ${fontFamily}`;
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = `${fontWeight} ${calculateFontSize(width)}px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffffff';
-
-      // Draw text to offscreen buffer
       ctx.fillText(text, width / 2, height / 2);
 
       const imageData = ctx.getImageData(0, 0, width, height);
@@ -78,33 +76,38 @@ export default function ParticleText({
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
           const index = (y * width + x) * 4;
-          const alpha = data[index + 3];
-
-          if (alpha > 128) {
+          if (data[index + 3] > 128) {
             const angle = Math.random() * Math.PI * 2;
             const dist = Math.random() * scatter + 20;
-
             const startX = x + Math.cos(angle) * dist;
             const startY = y + Math.sin(angle) * dist;
-            const isHighlight = Math.random() < 0.25;
 
             particles.push({
               targetX: x,
               targetY: y,
               x: startX,
               y: startY,
-              startX: startX,
-              startY: startY,
+              startX,
+              startY,
               vx: 0,
               vy: 0,
               delay: Math.random() * stagger,
-              isHighlight: isHighlight,
+              isHighlight: Math.random() < 0.25,
               driftOffset: Math.random() * 100
             });
           }
         }
       }
       startTime = Date.now();
+    };
+
+    const handleResize = () => {
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+      if (width === 0 || height === 0) return;
+      canvas.width = width;
+      canvas.height = height;
+      initParticles(width, height);
     };
 
     const handleMouseMove = (e) => {
@@ -120,91 +123,111 @@ export default function ParticleText({
       mouse.y = -9999;
     };
 
-    container.addEventListener('mousemove', handleMouseMove);
-    container.addEventListener('mouseleave', handleMouseLeave);
-
-    handleResize();
-
-    const resizeObserver = new ResizeObserver(() => {
-      handleResize();
-    });
-    resizeObserver.observe(container);
-
     const render = () => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        animationFrameId = null;
+        return;
+      }
+
+      const now = Date.now();
       const width = canvas.width;
       const height = canvas.height;
-      const elapsed = Date.now() - startTime;
+      const elapsed = now - startTime;
+      const timeSec = now * 0.002;
 
       ctx.clearRect(0, 0, width, height);
 
-      if (glow) {
-        ctx.shadowBlur = 10;
-      }
-
-      const timeSec = Date.now() * 0.002;
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        // Gather animation phase
-        if (elapsed > p.delay) {
-          const progress = Math.min(1, (elapsed - p.delay) / gatherDuration);
-          const easeProgress = 1 - Math.pow(1 - progress, 3); // cubic ease out
-
-          // Base destination position
-          let destX = p.startX + (p.targetX - p.startX) * easeProgress;
-          let destY = p.startY + (p.targetY - p.startY) * easeProgress;
-
-          // Idle drift
-          if (progress >= 1 && idleDrift > 0) {
-            destX += Math.sin(timeSec + p.driftOffset) * idleDrift;
-            destY += Math.cos(timeSec * 0.8 + p.driftOffset) * idleDrift;
-          }
-
-          // Pointer repel physics
-          if (mouse.isOver) {
-            const dx = p.x - mouse.x;
-            const dy = p.y - mouse.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (dist < repelRadius && dist > 0) {
-              const force = (1 - dist / repelRadius) * pointerRepel;
-              destX += (dx / dist) * force;
-              destY += (dy / dist) * force;
-            }
-          }
-
-          // Spring smoothing toward dest
-          p.vx += (destX - p.x) * 0.15;
-          p.vy += (destY - p.y) * 0.15;
-          p.vx *= 0.75;
-          p.vy *= 0.75;
-
-          p.x += p.vx;
-          p.y += p.vy;
-        }
-
-        // Draw particle
-        ctx.fillStyle = p.isHighlight ? highlightColor : color;
+      // Batch standard and highlight paths separately to cut Canvas state thrashing
+      const drawGroup = (isHighlightGroup, fillCol) => {
+        ctx.fillStyle = fillCol;
         if (glow) {
-          ctx.shadowColor = p.isHighlight ? highlightColor : color;
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = fillCol;
         }
-
         ctx.beginPath();
-        ctx.arc(p.x, p.y, particleSize, 0, Math.PI * 2);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (p.isHighlight !== isHighlightGroup) continue;
+
+          if (elapsed > p.delay) {
+            const progress = Math.min(1, (elapsed - p.delay) / gatherDuration);
+            const easeProgress = 1 - Math.pow(1 - progress, 3);
+            let destX = p.startX + (p.targetX - p.startX) * easeProgress;
+            let destY = p.startY + (p.targetY - p.startY) * easeProgress;
+
+            if (progress >= 1 && idleDrift > 0) {
+              destX += Math.sin(timeSec + p.driftOffset) * idleDrift;
+              destY += Math.cos(timeSec * 0.8 + p.driftOffset) * idleDrift;
+            }
+
+            if (mouse.isOver) {
+              const dx = p.x - mouse.x;
+              const dy = p.y - mouse.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < repelRadius && dist > 0) {
+                const force = (1 - dist / repelRadius) * pointerRepel;
+                destX += (dx / dist) * force;
+                destY += (dy / dist) * force;
+              }
+            }
+
+            p.vx = (p.vx + (destX - p.x) * 0.15) * 0.75;
+            p.vy = (p.vy + (destY - p.y) * 0.15) * 0.75;
+            p.x += p.vx;
+            p.y += p.vy;
+          }
+
+          ctx.moveTo(p.x + particleSize, p.y);
+          ctx.arc(p.x, p.y, particleSize, 0, Math.PI * 2);
+        }
         ctx.fill();
-      }
+      };
+
+      drawGroup(false, color);
+      drawGroup(true, highlightColor);
 
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const startLoop = () => {
+      if (!prefersReducedMotion && isVisible && !document.hidden && !animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    let io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible) startLoop();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(container);
+    }
+
+    const onVisChange = () => {
+      if (!document.hidden && isVisible) startLoop();
+    };
+
+    container.addEventListener('mousemove', handleMouseMove, { passive: true });
+    container.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('visibilitychange', onVisChange);
+
+    handleResize();
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      io?.disconnect();
+      resizeObserver.disconnect();
       container.removeEventListener('mousemove', handleMouseMove);
       container.removeEventListener('mouseleave', handleMouseLeave);
-      resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [text, particleSize, density, color, highlightColor, scatter, gatherDuration, stagger, pointerRepel, repelRadius, idleDrift, fontSize, fontWeight, fontFamily, glow]);
 

@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Lightweight IntersectionObserver hook.
  * Returns [ref, inView].
- * Once the element enters the viewport, inView stays true (once=true default).
+ * Uses permissive defaults so tall mobile containers or short viewports never stay stuck hidden.
  */
 export function useReveal(options = {}, once = true) {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
 
-  const threshold = options?.threshold ?? 0.12;
-  const rootMargin = options?.rootMargin ?? '-40px';
+  const threshold = options?.threshold ?? 0.05;
+  const rootMargin = options?.rootMargin ?? '40px';
 
   useEffect(() => {
     const el = ref.current;

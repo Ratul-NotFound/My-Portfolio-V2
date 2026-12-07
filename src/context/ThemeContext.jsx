@@ -8,8 +8,13 @@ export function ThemeProvider({ children }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('portfolio-theme') || 'dark';
-    setTheme(saved);
+    try {
+      const saved = localStorage.getItem('portfolio-theme');
+      const initial = saved === 'light' || document.documentElement.classList.contains('light') ? 'light' : 'dark';
+      setTheme(initial);
+    } catch {
+      setTheme('dark');
+    }
     setMounted(true);
   }, []);
 
@@ -21,10 +26,14 @@ export function ThemeProvider({ children }) {
     } else {
       root.classList.remove('light');
     }
-    localStorage.setItem('portfolio-theme', theme);
+    try {
+      localStorage.setItem('portfolio-theme', theme);
+    } catch {
+      // ignore storage quota/privacy restrictions
+    }
   }, [theme, mounted]);
 
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark');
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

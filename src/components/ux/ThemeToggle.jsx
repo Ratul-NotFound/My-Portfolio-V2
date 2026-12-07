@@ -7,9 +7,9 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="glass-button p-2 rounded-xl flex items-center justify-center group cursor-pointer"
-      style={{ width: 36, height: 36 }}
+      className="glass-button p-2 rounded-xl flex items-center justify-center group cursor-pointer w-11 h-11 sm:w-9 sm:h-9 touch-target-exempt"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
       title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} theme`}
     >

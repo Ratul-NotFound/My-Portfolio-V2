@@ -17,9 +17,9 @@ const StrokeText = ({
   strokeColor = '#38bdf8',
   fillColor = '#f4efe6',
   strokeWidth = 1.4,
-  drawDuration = 1.6,
-  fillDelay = 0.2,
-  stagger = 0.05,
+  drawDuration = 1.1,
+  fillDelay = 0.12,
+  stagger = 0.035,
   ease = 'power2.out',
   trigger = 'mount',
   fillMode = 'wipe',
@@ -34,6 +34,7 @@ const StrokeText = ({
   const rootRef = useRef(null);
   const strokeTextRef = useRef(null);
   const wipeRectRef = useRef(null);
+  const hasPlayedRef = useRef(false);
 
   const [box, setBox] = useState(null);
 
@@ -77,7 +78,7 @@ const StrokeText = ({
         height: bbox.height + pad * 2
       };
 
-      setBox(prev =>
+      setBox((prev) =>
         prev &&
         Math.abs(prev.x - next.x) < 0.5 &&
         Math.abs(prev.width - next.width) < 0.5 &&
@@ -89,13 +90,15 @@ const StrokeText = ({
 
     measure();
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        measure();
-        setTimeout(measure, 150);
-      }).catch(() => {});
+      document.fonts.ready
+        .then(() => {
+          measure();
+          setTimeout(measure, 120);
+        })
+        .catch(() => {});
     }
 
-    const t = setTimeout(measure, 300);
+    const t = setTimeout(measure, 250);
 
     return () => {
       cancelled = true;
@@ -114,7 +117,7 @@ const StrokeText = ({
 
     const fillEnabled = fillMode !== 'none';
     const useWipe = fillEnabled && fillMode === 'wipe';
-    const fillDuration = Math.max(0.4, drawDuration * 0.5);
+    const fillDuration = Math.max(0.35, drawDuration * 0.45);
     const staggerConfig = reverse ? { each: stagger, from: 'end' } : stagger;
     const targets = [...strokes, ...fills, wipe].filter(Boolean);
 
@@ -133,7 +136,7 @@ const StrokeText = ({
     };
 
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || (hasPlayedRef.current && trigger !== 'hover' && trigger !== 'loop')) {
       setEnd();
       return () => gsap.killTweensOf(targets);
     }
@@ -148,6 +151,7 @@ const StrokeText = ({
         repeatDelay: trigger === 'loop' ? 0.9 : 0,
         defaults: { overwrite: 'auto' },
         onComplete: () => {
+          hasPlayedRef.current = true;
           if (fillEnabled) {
             gsap.set(fills, { opacity: 1 });
             if (wipe) gsap.set(wipe, { attr: { width: 99999 } });
@@ -175,6 +179,7 @@ const StrokeText = ({
     };
 
     let timeline = null;
+    let delayedCall = null;
     let scrollTrigger = null;
     let removeHover = null;
 
@@ -197,9 +202,10 @@ const StrokeText = ({
           onEnter: () => timeline?.play(0)
         });
       } else {
-        const startDelay = Number(delay) || 0.8;
+        const parsedDelay = Number(delay);
+        const startDelay = Number.isFinite(parsedDelay) ? Math.max(0, parsedDelay) : 0;
         if (startDelay > 0) {
-          gsap.delayedCall(startDelay, () => timeline?.play(0));
+          delayedCall = gsap.delayedCall(startDelay, () => timeline?.play(0));
         } else {
           timeline.play(0);
         }
@@ -208,6 +214,7 @@ const StrokeText = ({
 
     return () => {
       removeHover?.();
+      delayedCall?.kill();
       scrollTrigger?.kill();
       timeline?.kill();
       gsap.killTweensOf(targets);
@@ -221,10 +228,9 @@ const StrokeText = ({
       ref={rootRef}
       className={`stroke-text ${trigger === 'hover' ? 'stroke-text--hover' : ''} ${className}`.trim()}
       style={{ ...style, '--stroke-text-height': `${Math.round(fontSize * 1.3)}px` }}
-      role="img"
-      aria-label={String(text ?? '')}
+      aria-hidden="true"
     >
-      <svg className="stroke-text__svg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <svg className="stroke-text__svg" viewBox={viewBox} preserveAspectRatio="xMidYMid meet">
         {fillMode === 'wipe' && box && (
           <defs>
             <clipPath id={wipeId} clipPathUnits="userSpaceOnUse">
@@ -258,8 +264,8 @@ const StrokeText = ({
           y="0"
           fill={fillColor}
           stroke="none"
-          style={fontStyle}
           clipPath={fillMode === 'wipe' && box ? `url(#${wipeId})` : undefined}
+          style={fontStyle}
         >
           {characters.map((char, index) => (
             <tspan data-fill-char key={`f-${index}`}>

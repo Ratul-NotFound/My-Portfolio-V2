@@ -37,9 +37,9 @@
   left: 50%;
   transform-origin: center center;
   overflow: hidden;
-  background: #141419;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.85);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-accent);
+  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
   will-change: transform, opacity;
   cursor: pointer;
   transform: translate3d(-50%, -50%, 0);
@@ -61,19 +61,74 @@
   opacity: 0;
   pointer-events: none;
   background: #05060a;
+  transition: opacity 0.25s ease;
+}
+
+.depth-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--color-text);
+  background: var(--glass-bg);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.depth-carousel__arrow:hover {
+  border-color: var(--color-border-accent);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.depth-carousel__arrow--prev {
+  left: 12px;
+}
+
+.depth-carousel__arrow--next {
+  right: 12px;
+}
+
+.depth-carousel__dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background: var(--glass-panel-bg);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(8px);
+}
+
+.depth-carousel__dot {
+  width: 8px;
+  height: 8px;
   border: none;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-border-strong);
   cursor: pointer;
-  transition:
-    width 0.25s ease,
-    background 0.25s ease;
+  padding: 0;
+  transition: width 0.25s ease, background 0.25s ease;
 }
 
 .depth-carousel__dot.is-active {
   width: 24px;
-  background: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent-glow);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,7 +141,6 @@
   }
 }
 
-/* ─── Mobile: larger tap targets, better positioning ─── */
 @media (max-width: 767px) {
   .depth-carousel {
     min-height: 300px;
@@ -96,14 +150,7 @@
   }
   .depth-carousel__dots {
     bottom: -10px;
-    padding: 10px 16px;
-    gap: 14px;
-  }
-  .depth-carousel__dot {
-    width: 8px;
-    height: 8px;
-  }
-  .depth-carousel__dot.is-active {
-    width: 24px;
+    padding: 8px 14px;
+    gap: 10px;
   }
 }

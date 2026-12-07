@@ -11,6 +11,10 @@ export default function WordRotate({
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (!words || words.length <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const interval = setInterval(() => {
       setIndex((prev) => (prev + 1) % words.length);
     }, duration);
@@ -22,10 +26,10 @@ export default function WordRotate({
       <AnimatePresence mode="wait">
         <motion.span
           key={words[index]}
-          initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, y: -14, filter: 'blur(4px)' }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="inline-block font-bold"
           style={{ color: 'var(--color-accent)' }}
         >

@@ -2,219 +2,94 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Award, 
-  Globe, 
-  Building, 
-  Flag, 
-  LayoutGrid, 
-  Layers,
-  X, 
-  ChevronRight, 
-  ChevronLeft, 
-  Calendar, 
-  TrendingUp, 
-  ShieldCheck, 
+import {
+  Award,
+  Globe,
+  Building,
+  Flag,
+  LayoutGrid,
+  X,
+  ChevronRight,
+  ChevronLeft,
+  Calendar,
+  TrendingUp,
+  ShieldCheck,
   ArrowUpRight,
-  MousePointerClick,
   Play,
   Pause,
-  Zap,
-  Activity,
   Images
 } from 'lucide-react';
 import SectionWrapper from './SectionWrapper';
 import SectionHeader from './SectionHeader';
-
-const fallbackActivities = [
-  {
-    id: "act-1",
-    title: "DIU Blood Donors Club (DIU BDC)",
-    category: "University Events",
-    role: "Executive Member & Lead Organizer",
-    year: "2022 - Present",
-    desc: "Organized emergency blood donation drives and digital donor management systems across DIU campus.",
-    img: "/cpc1.jpg",
-    impact: "500+ Donors Registered • 12 On-Campus Drives",
-    stat: "500+ Donors",
-    tag: "Campus Leadership"
-  },
-  {
-    id: "act-2",
-    title: "DIU CPC Take-Off Programming Contest",
-    category: "University Events",
-    role: "Judge & Problem Setter",
-    year: "2023 - 2024",
-    desc: "Authored algorithm challenges and managed real-time Vjudge scoring systems for 500+ freshmen programmers.",
-    img: "/cpc2.jpg",
-    impact: "500+ Freshmen Competitors • 8 Algorithm Problems",
-    stat: "500+ Competitors",
-    tag: "Competitive Programming"
-  },
-  {
-    id: "act-3",
-    title: "Bangladesh Olympiad in Informatics (BDOI)",
-    category: "National Events",
-    role: "Volunteer Co-Lead",
-    year: "2023",
-    desc: "Coordinated contest platforms and venue systems for high school competitive programmers nationwide.",
-    img: "/icpc1.jpg",
-    impact: "National Finals Coordinator • 300+ Students",
-    stat: "300+ Students",
-    tag: "National Olympiad"
-  },
-  {
-    id: "act-4",
-    title: "BrandAid 2.0 National Business Contest",
-    category: "National Events",
-    role: "National Finalist & Presenter",
-    year: "2024",
-    desc: "Pitched automated software solutions for enterprise brand management at the national finals.",
-    img: "/tech2.JPG",
-    impact: "National Top 5 Finalist • Enterprise Brand Pitch",
-    stat: "Top 5 Finalist",
-    tag: "Business & Tech"
-  },
-  {
-    id: "act-5",
-    title: "Hult Prize Global On-Campus Program",
-    category: "International Events",
-    role: "Organizer & Tech Lead",
-    year: "2023",
-    desc: "Managed digital evaluation platforms and pitch mentoring for 40+ social entrepreneurship teams.",
-    img: "/cpc2.jpg",
-    impact: "40+ Startup Teams • Global Social Entrepreneurship",
-    stat: "40+ Teams",
-    tag: "Global Social Impact"
-  },
-  {
-    id: "act-6",
-    title: "ICPC Asia Dhaka Regional Contest 2024",
-    category: "National Events",
-    role: "Technical Operations Co-Lead",
-    year: "2024",
-    desc: "Managed network scoring infrastructure and contest arena setup for 300+ university teams across Bangladesh.",
-    img: "/icpc1.jpg",
-    impact: "300+ University Teams • Regional Arena Infrastructure",
-    stat: "300+ Teams",
-    tag: "Arena Infrastructure"
-  },
-  {
-    id: "act-7",
-    title: "DIU Intra-University Tech Fest",
-    category: "University Events",
-    role: "Head of Technical Operations",
-    year: "2023",
-    desc: "Managed venue scheduling, tech infrastructure, and online registration for 1,200+ event participants.",
-    img: "/tech2.JPG",
-    impact: "1,200+ Event Attendees",
-    stat: "1,200+ Attendees",
-    tag: "Tech Operations"
-  },
-  {
-    id: "act-8",
-    title: "National Smart Bangladesh Hackathon",
-    category: "National Events",
-    role: "Team Lead & Innovator",
-    year: "2023",
-    desc: "Built an AI-driven IoT agricultural monitoring prototype, securing top 10 national ranking.",
-    img: "/cpc2.jpg",
-    impact: "Top 10 National Rank",
-    stat: "Top 10 National",
-    tag: "IoT & AI Innovation"
-  },
-  {
-    id: "act-9",
-    title: "IEEE International Edge AI Student Summit",
-    category: "International Events",
-    role: "Delegate & Paper Presenter",
-    year: "2024",
-    desc: "Presented research findings on low-power TinyML acoustic classification algorithms to global delegates.",
-    img: "/tech2.JPG",
-    impact: "Global Delegate & Speaker",
-    stat: "Global Speaker",
-    tag: "Edge AI Summit"
-  },
-  {
-    id: "act-10",
-    title: "NASA Space Apps Challenge Bangladesh",
-    category: "International Events",
-    role: "Global Finalist Team Member",
-    year: "2023",
-    desc: "Built interactive 3D satellite visualization tools for Earth observation datasets.",
-    img: "/cpc1.jpg",
-    impact: "NASA Global Finalist",
-    stat: "Global Finalist",
-    tag: "NASA Space Apps"
-  }
-];
+import ModalPortal from './ui/ModalPortal';
+import { activities as defaultPortfolioActivities } from '@/data/portfolio';
+import { useSyncedPortfolioData } from '@/context/PortfolioContext';
+import { sanitizeHref } from '@/lib/sanitize';
 
 const categories = [
-  { id: "All", label: "All", icon: LayoutGrid },
-  { id: "University Events", label: "University", icon: Building },
-  { id: "National Events", label: "National", icon: Flag },
-  { id: "International Events", label: "International", icon: Globe }
+  { id: 'All', label: 'All', icon: LayoutGrid },
+  { id: 'University Events', label: 'University', icon: Building },
+  { id: 'National Events', label: 'National', icon: Flag },
+  { id: 'International Events', label: 'International', icon: Globe }
 ];
 
 const categoryIcons = {
-  "All": LayoutGrid,
-  "University Events": Building,
-  "National Events": Flag,
-  "International Events": Globe
+  All: LayoutGrid,
+  'University Events': Building,
+  'National Events': Flag,
+  'International Events': Globe
 };
 
-export default function Activities({ activities = fallbackActivities }) {
-  const list = Array.isArray(activities) && activities.length > 0 ? activities : fallbackActivities;
-  const [activeCategory, setActiveCategory] = useState("All");
+const padNum = (n) => String(n).padStart(2, '0');
+
+export default function Activities({ activities: propActivities = defaultPortfolioActivities }) {
+  const syncedData = useSyncedPortfolioData();
+  const rawList = (syncedData?.activities && syncedData.activities.length > 0)
+    ? syncedData.activities
+    : propActivities;
+  const list = Array.isArray(rawList) && rawList.length > 0 ? rawList : defaultPortfolioActivities;
+
+  const [activeCategory, setActiveCategory] = useState('All');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPlayingTour, setIsPlayingTour] = useState(false);
   const [inspectedAct, setInspectedAct] = useState(null);
   const [modalPhotoIdx, setModalPhotoIdx] = useState(0);
 
-  // Helper to extract all images for an activity
   const getActImages = (act) => {
     if (!act) return [];
     const imgs = [];
-    if (act.img) imgs.push(act.img);
-    if (act.image && !imgs.includes(act.image)) imgs.push(act.image);
+    if (act.img) imgs.push(sanitizeHref(act.img, '/cpc1.jpg'));
+    if (act.image && !imgs.includes(act.image)) imgs.push(sanitizeHref(act.image, '/cpc1.jpg'));
     if (Array.isArray(act.gallery)) {
-      act.gallery.forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+      act.gallery.forEach((u) => {
+        const clean = sanitizeHref(u, '');
+        if (clean && !imgs.includes(clean)) imgs.push(clean);
+      });
     } else if (typeof act.gallery === 'string') {
-      act.gallery.split('\n').map(s => s.trim()).forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+      act.gallery.split('\n').map((s) => s.trim()).forEach((u) => {
+        const clean = sanitizeHref(u, '');
+        if (clean && !imgs.includes(clean)) imgs.push(clean);
+      });
     }
     if (Array.isArray(act.images)) {
-      act.images.forEach(u => { if (u && !imgs.includes(u)) imgs.push(u); });
+      act.images.forEach((u) => {
+        const clean = sanitizeHref(u, '');
+        if (clean && !imgs.includes(clean)) imgs.push(clean);
+      });
     }
     return imgs.length > 0 ? imgs : ['/cpc1.jpg'];
   };
 
-  // 3D Parallax Tilt for Spotlight Card (GPU Accelerated)
-  const cardRef = useRef(null);
-
-  const handleMouseMove = (e) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(1000px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg)`;
+  // Exact category equality so "International Events" never matches "National Events"
+  const matchesCategory = (actCat = '', filterId = 'All') => {
+    if (filterId === 'All') return true;
+    const normAct = actCat.toLowerCase().trim();
+    const normFilter = filterId.toLowerCase().trim();
+    return normAct === normFilter || normAct.replace(/ events$/, '') === normFilter.replace(/ events$/, '');
   };
 
-  const handleMouseLeave = () => {
-    const card = cardRef.current;
-    if (card) {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
-    }
-  };
-
-  const filteredActivities = activeCategory === "All"
-    ? list
-    : list.filter(act => {
-        const cat = act.category || "";
-        return cat.toLowerCase().includes(activeCategory.toLowerCase().replace(" events", ""));
-      });
-
+  const filteredActivities = list.filter((act) => matchesCategory(act.category, activeCategory));
   const total = filteredActivities.length;
   const activeAct = filteredActivities[currentIndex] || filteredActivities[0] || list[0];
   const ActiveIcon = categoryIcons[activeAct?.category] || Award;
@@ -231,12 +106,9 @@ export default function Activities({ activities = fallbackActivities }) {
     setCurrentIndex((prev) => (prev - 1 + total) % total);
   }, [total]);
 
-  // Expedition Stream Rail Ref & Drag-to-Scroll State
   const railRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeftState, setScrollLeftState] = useState(0);
-  const [dragMoved, setDragMoved] = useState(false);
+  const dragStartRef = useRef({ x: 0, scrollLeft: 0, moved: false });
 
   const handleSelectIndex = (idx) => {
     if (idx === currentIndex) return;
@@ -244,7 +116,11 @@ export default function Activities({ activities = fallbackActivities }) {
     setCurrentIndex(idx);
   };
 
-  // Reset index and rail position when category filter changes
+  const openInspectModal = (act) => {
+    setModalPhotoIdx(0);
+    setInspectedAct(act);
+  };
+
   useEffect(() => {
     setCurrentIndex(0);
     if (railRef.current) {
@@ -252,14 +128,12 @@ export default function Activities({ activities = fallbackActivities }) {
     }
   }, [activeCategory]);
 
-  // Native non-passive Wheel listener to guarantee horizontal scroll with any mouse
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
 
     const handleWheelNative = (e) => {
       if (rail.scrollWidth > rail.clientWidth) {
-        // Only scroll the horizontal rail if horizontal scrolling is dominant or Shift key is pressed
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
           e.preventDefault();
           rail.scrollLeft += (e.deltaX || e.deltaY) * 1.2;
@@ -273,21 +147,22 @@ export default function Activities({ activities = fallbackActivities }) {
     };
   }, [filteredActivities.length]);
 
-  // HTML5 Pointer Drag-to-Scroll Handlers (Works on Mouse & Touch without losing focus)
   const handlePointerDown = (e) => {
     if (!railRef.current) return;
     setIsDragging(true);
-    setDragMoved(false);
-    setStartX(e.clientX);
-    setScrollLeftState(railRef.current.scrollLeft);
+    dragStartRef.current = {
+      x: e.clientX,
+      scrollLeft: railRef.current.scrollLeft,
+      moved: false,
+    };
   };
 
   const handlePointerMove = (e) => {
     if (!isDragging || !railRef.current) return;
-    const delta = e.clientX - startX;
-    if (Math.abs(delta) > 5) {
-      setDragMoved(true);
-      railRef.current.scrollLeft = scrollLeftState - delta * 1.5;
+    const delta = e.clientX - dragStartRef.current.x;
+    if (Math.abs(delta) > 6) {
+      dragStartRef.current.moved = true;
+      railRef.current.scrollLeft = dragStartRef.current.scrollLeft - delta * 1.3;
     }
   };
 
@@ -301,47 +176,40 @@ export default function Activities({ activities = fallbackActivities }) {
     }
   };
 
-  // Autoplay Tour
   useEffect(() => {
     if (!isPlayingTour || total <= 1) return;
     const interval = setInterval(handleNext, 4200);
     return () => clearInterval(interval);
   }, [isPlayingTour, handleNext, total]);
 
-  // Clean 3D Stage Transition Variants
   const stageVariants = {
     enter: (dir) => ({
-      x: dir > 0 ? '50%' : '-50%',
-      rotateY: dir > 0 ? 15 : -15,
-      scale: 0.94,
+      x: dir > 0 ? '35%' : '-35%',
+      scale: 0.96,
       opacity: 0,
     }),
     center: {
       x: '0%',
-      rotateY: 0,
       scale: 1,
       opacity: 1,
       transition: {
-        x: { type: "spring", stiffness: 280, damping: 26 },
-        rotateY: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
-        scale: { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-        opacity: { duration: 0.22 }
+        x: { type: 'spring', stiffness: 280, damping: 26 },
+        scale: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
+        opacity: { duration: 0.2 }
       }
     },
     exit: (dir) => ({
-      x: dir > 0 ? '-50%' : '50%',
-      rotateY: dir > 0 ? -15 : 15,
-      scale: 0.94,
+      x: dir > 0 ? '-35%' : '35%',
+      scale: 0.96,
       opacity: 0,
-      transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] }
+      transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
     })
   };
 
   return (
     <SectionWrapper id="activities" variant="flip-left">
       <div className="w-full relative z-10" style={{ maxWidth: 'var(--container-inner)', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--gap-md)' }}>
-        
-        {/* Section Header */}
+
         <SectionHeader
           number="07"
           category="Leadership & Events"
@@ -349,36 +217,34 @@ export default function Activities({ activities = fallbackActivities }) {
           highlight="Leadership"
         />
 
-        {/* 🎛️ SPACE-OPTIMIZED CATEGORY FILTER PILLS & INLINE CONTROLS */}
+        {/* CATEGORY FILTER PILLS & INLINE CONTROLS */}
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 w-full" style={{ borderBottom: '1px solid var(--color-border)' }}>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {categories.map((cat) => {
-              const count = cat.id === 'All'
-                ? list.length
-                : list.filter(a => (a.category || '').toLowerCase().includes(cat.label.toLowerCase())).length;
-
+              const count = list.filter((a) => matchesCategory(a.category, cat.id)).length;
               const Icon = cat.icon;
               const isActive = activeCategory === cat.id;
 
               return (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => setActiveCategory(cat.id)}
                   className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl text-xs md:text-sm font-mono font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer select-none shadow-sm hover:scale-105 active:scale-95 whitespace-nowrap"
                   style={{
                     background: isActive ? 'var(--color-accent)' : 'var(--color-surface-2)',
-                    color: isActive ? '#000' : 'var(--color-text-muted)',
+                    color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-text-muted)',
                     border: `1px solid ${isActive ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                    boxShadow: isActive ? '0 0 15px rgba(56, 189, 248, 0.35)' : 'none',
+                    boxShadow: isActive ? '0 0 15px var(--color-accent-glow)' : 'none',
                   }}
                 >
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>{cat.label}</span>
-                  <span 
-                    className="text-[10px] sm:text-xs px-1.5 py-0.2 rounded-full font-bold"
+                  <span
+                    className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-bold"
                     style={{
                       background: isActive ? 'rgba(0,0,0,0.2)' : 'var(--color-surface)',
-                      color: isActive ? '#000' : 'var(--color-accent)',
+                      color: isActive ? 'var(--color-accent-contrast)' : 'var(--color-accent)',
                       border: isActive ? 'none' : '1px solid var(--color-border)',
                     }}
                   >
@@ -389,14 +255,14 @@ export default function Activities({ activities = fallbackActivities }) {
             })}
           </div>
 
-          {/* Compact Inline Autoplay Tour & Arrows */}
           <div className="flex items-center gap-1.5 font-mono flex-shrink-0">
             <button
-              onClick={() => setIsPlayingTour(!isPlayingTour)}
+              type="button"
+              onClick={() => setIsPlayingTour((v) => !v)}
               className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-xs md:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95 whitespace-nowrap"
               style={{
                 background: isPlayingTour ? 'var(--color-accent)' : 'var(--color-surface-2)',
-                color: isPlayingTour ? '#000' : 'var(--color-text-muted)',
+                color: isPlayingTour ? 'var(--color-accent-contrast)' : 'var(--color-text-muted)',
                 border: '1px solid var(--color-border)',
               }}
             >
@@ -405,18 +271,20 @@ export default function Activities({ activities = fallbackActivities }) {
             </button>
 
             <button
+              type="button"
               onClick={handlePrev}
               aria-label="Previous Event"
-              className="p-1.5 sm:p-2 rounded-xl transition-all shadow-sm hover:scale-110 active:scale-90 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl transition-transform shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
               style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
             >
               <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
 
             <button
+              type="button"
               onClick={handleNext}
               aria-label="Next Event"
-              className="p-1.5 sm:p-2 rounded-xl transition-all shadow-sm hover:scale-110 active:scale-90 cursor-pointer"
+              className="p-1.5 sm:p-2 rounded-xl transition-transform shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
               style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', color: 'var(--color-text)' }}
             >
               <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -424,8 +292,8 @@ export default function Activities({ activities = fallbackActivities }) {
           </div>
         </div>
 
-        {/* 🌟 3D HOLOGRAPHIC SPOTLIGHT STAGE */}
-        <div className="w-full perspective-[1200px] font-mono overflow-hidden py-0.5">
+        {/* SPOTLIGHT STAGE */}
+        <div className="w-full font-mono overflow-hidden py-0.5">
           <AnimatePresence custom={direction} mode="wait">
             {activeAct && (
               <motion.div
@@ -435,56 +303,50 @@ export default function Activities({ activities = fallbackActivities }) {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                ref={cardRef}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
                 style={{
-                  transformStyle: 'preserve-3d',
-                  transition: 'transform 0.15s ease-out',
                   background: 'var(--color-surface)',
                   border: '1.5px solid var(--color-border)',
                 }}
                 className="w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl relative select-none"
               >
-                {/* Top Glowing Laser Accent Line */}
-                <div 
-                  className="absolute inset-x-0 top-0 h-[2px] z-30" 
-                  style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }} 
+                <div
+                  className="absolute inset-x-0 top-0 h-[2px] z-30"
+                  style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }}
                 />
 
-                {/* 1. Widescreen Banner with Ambient Overlay */}
-                <div className="relative w-full h-36 sm:h-44 md:h-52 lg:h-60 xl:h-64 overflow-hidden bg-black/50 shadow-inner group/banner">
+                {/* Widescreen Banner */}
+                <div className="relative w-full h-36 sm:h-44 md:h-52 lg:h-60 xl:h-64 overflow-hidden bg-black/40 shadow-inner group/banner">
                   <img
-                    src={activeAct.img || '/tech2.JPG'}
+                    src={sanitizeHref(activeAct.img, '/tech2.JPG')}
                     alt={activeAct.title}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover group-hover/banner:scale-106 transition-transform duration-700 ease-out"
+                    onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
+                    className="w-full h-full object-cover group-hover/banner:scale-105 transition-transform duration-700 ease-out"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-black/35 to-transparent pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)] via-black/30 to-transparent pointer-events-none" />
 
-                  {/* Top Badges inside Banner */}
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-20">
-                    <span 
+                    <span
                       className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-lg backdrop-blur-md"
                       style={{
-                        background: 'rgba(0,0,0,0.65)',
-                        color: 'var(--color-accent)',
-                        border: '1px solid rgba(255,255,255,0.15)',
+                        background: 'rgba(0,0,0,0.68)',
+                        color: '#38bdf8',
+                        border: '1px solid rgba(255,255,255,0.18)',
                       }}
                     >
                       <ActiveIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                      <span>{activeAct.category || "Event"}</span>
+                      <span>{activeAct.category || 'Event'}</span>
                     </span>
 
                     <div className="flex items-center gap-2">
                       {getActImages(activeAct).length > 1 && (
-                        <span 
+                        <span
                           className="text-[10px] sm:text-xs font-mono font-bold px-2 py-0.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5"
                           style={{
-                            background: 'rgba(0,0,0,0.65)',
-                            color: 'var(--color-accent)',
-                            border: '1px solid rgba(255,255,255,0.15)',
+                            background: 'rgba(0,0,0,0.68)',
+                            color: '#38bdf8',
+                            border: '1px solid rgba(255,255,255,0.18)',
                           }}
                         >
                           <Images className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -492,25 +354,23 @@ export default function Activities({ activities = fallbackActivities }) {
                         </span>
                       )}
 
-                      <span 
+                      <span
                         className="text-[10px] sm:text-xs font-mono font-bold px-2.5 py-0.5 rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5"
                         style={{
-                          background: 'rgba(0,0,0,0.65)',
+                          background: 'rgba(0,0,0,0.68)',
                           color: '#fff',
-                          border: '1px solid rgba(255,255,255,0.15)',
+                          border: '1px solid rgba(255,255,255,0.18)',
                         }}
                       >
-                        <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-accent" />
-                        <span>{activeAct.year || "2023 - Present"}</span>
+                        <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-400" />
+                        <span>{activeAct.year || '2023 - Present'}</span>
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* 2. Spotlight Body Content */}
-                <div className="p-3 sm:p-4 space-y-2 sm:space-y-2.5 relative z-20 -mt-3 sm:-mt-4">
-                  
-                  {/* Title & Leadership Role */}
+                {/* Spotlight Body Content */}
+                <div className="p-3 sm:p-5 space-y-2 sm:space-y-2.5 relative z-20 -mt-3 sm:-mt-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1.5" style={{ borderBottom: '1px solid var(--color-border)' }}>
                     <div>
                       <h3 className="text-sm sm:text-lg md:text-xl font-bold font-sans leading-snug tracking-tight" style={{ color: 'var(--color-text)' }}>
@@ -528,27 +388,25 @@ export default function Activities({ activities = fallbackActivities }) {
                         </span>
                       )}
 
-                      <span 
+                      <span
                         className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-bold inline-flex items-center gap-1 shadow-sm"
                         style={{ background: 'rgba(34, 197, 94, 0.12)', color: '#22c55e', border: '1px solid rgba(34, 197, 94, 0.25)' }}
                       >
-                        <ShieldCheck className="w-3 h-3 text-green-400" />
-                        <span>Verified</span>
+                        <ShieldCheck className="w-3 h-3" />
+                        <span>Leadership</span>
                       </span>
                     </div>
                   </div>
 
-                  {/* Description Excerpt */}
                   <p className="text-xs sm:text-[13px] leading-relaxed font-sans line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>
-                    {activeAct.desc}
+                    {activeAct.desc || activeAct.description}
                   </p>
 
-                  {/* Impact Metric & Inspect Action */}
                   <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2" style={{ borderTop: '1px solid var(--color-border)' }}>
                     {activeAct.impact ? (
-                      <div 
-                        className="px-2.5 py-0.5 rounded-xl text-[11px] sm:text-xs font-mono font-bold flex items-center gap-1.5 shadow-inner"
-                        style={{ background: 'rgba(56, 189, 248, 0.1)', color: 'var(--color-accent)', border: '1px solid rgba(56, 189, 248, 0.25)' }}
+                      <div
+                        className="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-mono font-bold flex items-center gap-1.5 shadow-inner"
+                        style={{ background: 'rgb(var(--color-accent-rgb) / 0.1)', color: 'var(--color-accent)', border: '1px solid var(--color-border-accent)' }}
                       >
                         <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 flex-shrink-0" />
                         <span>{activeAct.impact}</span>
@@ -556,220 +414,180 @@ export default function Activities({ activities = fallbackActivities }) {
                     ) : <div />}
 
                     <button
-                      onClick={() => setInspectedAct(activeAct)}
-                      className="px-3 py-1 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95"
+                      type="button"
+                      onClick={() => openInspectModal(activeAct)}
+                      className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-transform flex items-center gap-1.5 shadow-md cursor-pointer hover:scale-105 active:scale-95"
                       style={{
                         background: 'var(--color-accent)',
-                        color: '#000',
+                        color: 'var(--color-accent-contrast)',
                       }}
                     >
                       <span>Inspect Event</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
-
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* 🎞️ INTERACTIVE HOLOGRAPHIC EVENT PASS STREAM (DRAG / WHEEL / CLICK SCROLLABLE) */}
+        {/* EVENT STREAM */}
         <div className="space-y-3 font-mono select-none">
           <div className="flex items-center justify-between text-xs pb-0.5" style={{ color: 'var(--color-text-muted)' }}>
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: 'var(--color-accent)' }} />
+                <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: 'var(--color-accent)' }} />
               </span>
-              <span className="font-bold">Interactive Expedition Stream:</span>
-              <span className="opacity-75 hidden sm:inline text-[11px]">(Drag, scroll, or click to explore)</span>
+              <span className="font-bold">Event Stream:</span>
+              <span className="opacity-75 hidden sm:inline text-[11px]">(Drag or click to select)</span>
             </div>
 
-            <div className="flex items-center gap-2">
-              {/* Rail Left/Right Scroll Chevrons */}
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => scrollRail(-1)}
-                  className="p-1 rounded-lg border text-zinc-400 hover:text-white hover:border-accent transition-colors cursor-pointer"
-                  style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}
-                  aria-label="Scroll left"
-                  title="Scroll Left"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollRail(1)}
-                  className="p-1 rounded-lg border text-zinc-400 hover:text-white hover:border-accent transition-colors cursor-pointer"
-                  style={{ background: 'var(--color-surface-2)', borderColor: 'var(--color-border)' }}
-                  aria-label="Scroll right"
-                  title="Scroll Right"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <span className="text-[11px] px-2 py-0.5 rounded-md font-bold" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
-                {currentIndex + 1} / {filteredActivities.length} Selected
-              </span>
-            </div>
+            <span className="text-[11px] px-2 py-0.5 rounded-md font-bold" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
+              {currentIndex + 1} / {filteredActivities.length} Selected
+            </span>
           </div>
 
-          {/* Horizontal Event Cards Stream Container with Left/Right Nav Arrows */}
           <div className="relative w-full group/rail">
-            {/* Left Nav Arrow Button */}
             <button
               type="button"
               onClick={() => scrollRail(-1)}
               aria-label="Scroll stream left"
-              className="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-2xl shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-center hover:scale-110 active:scale-95 border backdrop-blur-md opacity-90 hover:opacity-100"
+              className="absolute left-0 sm:left-1 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-2xl shadow-xl transition-transform duration-200 cursor-pointer flex items-center justify-center hover:scale-105 active:scale-95 border backdrop-blur-md hover:border-accent"
               style={{
-                background: 'rgba(18, 19, 26, 0.9)',
+                background: 'var(--glass-bg)',
                 borderColor: 'var(--color-border)',
                 color: 'var(--color-accent)',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--color-accent)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--color-border)'; }}
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            {/* Right Nav Arrow Button */}
             <button
               type="button"
               onClick={() => scrollRail(1)}
               aria-label="Scroll stream right"
-              className="absolute right-0 sm:right-1 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-2xl shadow-xl transition-all duration-300 cursor-pointer flex items-center justify-center hover:scale-110 active:scale-95 border backdrop-blur-md opacity-90 hover:opacity-100"
+              className="absolute right-0 sm:right-1 top-1/2 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-2xl shadow-xl transition-transform duration-200 cursor-pointer flex items-center justify-center hover:scale-105 active:scale-95 border backdrop-blur-md hover:border-accent"
               style={{
-                background: 'rgba(18, 19, 26, 0.9)',
+                background: 'var(--glass-bg)',
                 borderColor: 'var(--color-border)',
                 color: 'var(--color-accent)',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--color-accent)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--color-border)'; }}
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
-            {/* Horizontal Event Cards Rail */}
-            <div 
+            <div
               ref={railRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="flex items-stretch gap-3.5 overflow-x-auto pb-2.5 pt-1 px-8 sm:px-10 custom-scrollbar"
-              style={{ 
+              className="flex items-stretch gap-3.5 overflow-x-auto pb-2.5 pt-1 px-9 sm:px-12 custom-scrollbar"
+              style={{
                 cursor: isDragging ? 'grabbing' : 'grab',
-                scrollbarWidth: 'none', 
+                scrollbarWidth: 'none',
                 msOverflowStyle: 'none',
                 touchAction: 'pan-y',
                 userSelect: 'none'
               }}
             >
-            {filteredActivities.map((act, idx) => {
-              const isSelected = idx === currentIndex;
-              const Icon = categoryIcons[act.category] || Award;
+              {filteredActivities.map((act, idx) => {
+                const isSelected = idx === currentIndex;
+                const Icon = categoryIcons[act.category] || Award;
 
-              return (
-                <div
-                  key={act.id || idx}
-                  onClick={() => handleSelectIndex(idx)}
-                  onMouseEnter={() => {
-                    handleSelectIndex(idx);
-                    setIsPlayingTour(false);
-                  }}
-                  className="w-44 sm:w-52 md:w-56 lg:w-60 xl:w-64 p-2 sm:p-2.5 md:p-3 rounded-2xl text-left transition-all duration-300 flex-shrink-0 cursor-pointer shadow-sm relative flex flex-col justify-between group hover:-translate-y-1 select-none"
-                  style={{
-                    background: isSelected ? 'var(--color-surface-2)' : 'var(--color-surface)',
-                    border: isSelected ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
-                    boxShadow: isSelected 
-                      ? '0 0 25px rgba(56, 189, 248, 0.4), 0 10px 25px rgba(0,0,0,0.3)' 
-                      : '0 4px 12px rgba(0,0,0,0.1)'
-                  }}
-                >
-                  {/* Top Laser Beam on Active Card */}
-                  {isSelected && (
-                    <div 
-                      className="absolute inset-x-0 top-0 h-[2.5px] z-30" 
-                      style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }} 
-                    />
-                  )}
+                return (
+                  <button
+                    key={act.id || idx}
+                    type="button"
+                    onClick={() => {
+                      if (dragStartRef.current.moved) return;
+                      setIsPlayingTour(false);
+                      handleSelectIndex(idx);
+                    }}
+                    aria-pressed={isSelected}
+                    className="w-44 sm:w-52 md:w-56 lg:w-60 xl:w-64 p-2.5 rounded-2xl text-left transition-all duration-200 flex-shrink-0 cursor-pointer shadow-sm relative flex flex-col justify-between group hover:-translate-y-1 select-none"
+                    style={{
+                      background: isSelected ? 'var(--color-surface-2)' : 'var(--color-surface)',
+                      border: isSelected ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
+                      boxShadow: isSelected
+                        ? '0 0 22px var(--color-accent-glow), 0 8px 20px rgba(0,0,0,0.2)'
+                        : '0 4px 12px rgba(0,0,0,0.08)'
+                    }}
+                  >
+                    {isSelected && (
+                      <div
+                        className="absolute inset-x-0 top-0 h-[2.5px] z-30"
+                        style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }}
+                      />
+                    )}
 
-                  {/* Thumbnail Image Banner */}
-                  <div className="w-full h-20 sm:h-22 md:h-24 lg:h-28 rounded-xl overflow-hidden bg-black/40 relative shadow-inner mb-1.5 flex-shrink-0 pointer-events-none">
-                    <img
-                      src={act.img || '/tech2.JPG'}
-                      alt={act.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+                    <div className="w-full h-24 lg:h-28 rounded-xl overflow-hidden bg-black/40 relative shadow-inner mb-2 flex-shrink-0 pointer-events-none">
+                      <img
+                        src={sanitizeHref(act.img, '/tech2.JPG')}
+                        alt={act.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-                    {/* Top-Left Category Badge */}
-                    <div className="absolute top-1 left-1 text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-black/75 text-accent border border-accent/30 flex items-center gap-1 backdrop-blur-sm">
-                      <Icon className="w-2.5 h-2.5" />
-                      <span className="truncate max-w-[70px]">{act.category?.replace(" Events", "") || "Event"}</span>
-                    </div>
+                      <div className="absolute top-1.5 left-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-black/75 text-sky-400 border border-sky-400/30 flex items-center gap-1 backdrop-blur-sm">
+                        <Icon className="w-2.5 h-2.5" />
+                        <span className="truncate max-w-[70px]">{act.category?.replace(' Events', '') || 'Event'}</span>
+                      </div>
 
-                    {/* Top-Right Year Pill */}
-                    <div className="absolute top-1 right-1 text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/75 text-white/90 border border-white/10 backdrop-blur-sm">
-                      {act.year?.slice(0, 4) || "2023"}
-                    </div>
+                      <div className="absolute top-1.5 right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/75 text-white border border-white/15 backdrop-blur-sm">
+                        {act.year?.slice(0, 4) || '2023'}
+                      </div>
 
-                    {/* Bottom-Left Index & Waveform Indicator */}
-                    <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between z-10">
-                      <span className="text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/80 text-white font-mono border border-white/15">
-                        PASS #{idx + 1 < 10 ? `0${idx + 1}` : idx + 1}
-                      </span>
-
-                      {/* Equalizer Waveform when Active */}
-                      {isSelected ? (
-                        <div className="flex items-end gap-0.5 h-2.5 px-1 py-0.5 rounded bg-accent/20 border border-accent/40">
-                          <span className="w-0.5 h-1.5 bg-accent animate-pulse" />
-                          <span className="w-0.5 h-2.5 bg-accent animate-bounce" />
-                          <span className="w-0.5 h-1 bg-accent animate-pulse" />
-                          <span className="w-0.5 h-2 bg-accent animate-bounce" />
-                        </div>
-                      ) : (
-                        <span className="text-[8px] sm:text-[9px] font-mono text-zinc-400 opacity-80 group-hover:text-accent transition-colors">
-                          View &rarr;
+                      <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between z-10">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/80 text-white font-mono border border-white/15">
+                          PASS #{padNum(idx + 1)}
                         </span>
+
+                        {!isSelected && (
+                          <span className="text-[9px] font-mono text-zinc-300 opacity-90">
+                            View &rarr;
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-0.5 flex-1 flex flex-col justify-between pointer-events-none w-full">
+                      <div>
+                        <h4
+                          className="text-xs font-bold font-sans line-clamp-2 leading-tight tracking-tight min-h-[30px]"
+                          style={{ color: 'var(--color-text)' }}
+                        >
+                          {act.title}
+                        </h4>
+                        <p className="text-[11px] font-semibold truncate pt-0.5" style={{ color: 'var(--color-accent)' }}>
+                          {act.role}
+                        </p>
+                      </div>
+
+                      {act.stat && (
+                        <div className="pt-1 mt-1 border-t flex items-center justify-between text-[10px]" style={{ borderColor: 'var(--color-border)' }}>
+                          <span className="uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Impact:</span>
+                          <span className="font-bold truncate max-w-[100px]" style={{ color: 'var(--color-accent)' }}>{act.stat}</span>
+                        </div>
                       )}
                     </div>
-                  </div>
-
-                  {/* Card Content (Clean 2-line title wrapping, no clipping) */}
-                  <div className="space-y-0.5 flex-1 flex flex-col justify-between pointer-events-none">
-                    <div>
-                      <h4 className="text-[11px] sm:text-xs font-bold font-sans line-clamp-2 leading-tight tracking-tight min-h-[28px]" style={{ color: isSelected ? '#fff' : 'var(--color-text)' }}>
-                        {act.title}
-                      </h4>
-                      <p className="text-[10px] sm:text-[11px] font-semibold truncate pt-0.5" style={{ color: 'var(--color-accent)' }}>
-                        {act.role}
-                      </p>
-                    </div>
-
-                    {/* Key Metric Badge */}
-                    {act.stat && (
-                      <div className="pt-1 mt-1 border-t flex items-center justify-between text-[9px] sm:text-[10px]" style={{ borderColor: 'var(--color-border)' }}>
-                        <span className="text-zinc-400 uppercase tracking-wider">Impact:</span>
-                        <span className="font-bold text-accent truncate max-w-[100px]">{act.stat}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* 🎚️ Interactive Laser Progress Scrub Bar (Click to Scrub) */}
-          <div 
-            className="w-full pt-1 cursor-pointer"
+          {/* Progress Scrub Bar (GPU transform scaleX) */}
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Scrub through activities"
+            className="w-full pt-1 cursor-pointer touch-target-exempt"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const clickX = e.clientX - rect.left;
@@ -777,14 +595,18 @@ export default function Activities({ activities = fallbackActivities }) {
               const targetIdx = Math.min(filteredActivities.length - 1, Math.floor(ratio * filteredActivities.length));
               handleSelectIndex(targetIdx);
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') handleNext();
+              if (e.key === 'ArrowLeft') handlePrev();
+            }}
           >
             <div className="w-full h-2 rounded-full overflow-hidden relative shadow-inner" style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
-              <div 
-                className="h-full rounded-full transition-all duration-300"
-                style={{ 
-                  width: `${((currentIndex + 1) / filteredActivities.length) * 100}%`,
+              <div
+                className="w-full h-full rounded-full origin-left transition-transform duration-300"
+                style={{
+                  transform: `scaleX(${filteredActivities.length ? (currentIndex + 1) / filteredActivities.length : 1})`,
                   background: 'linear-gradient(to right, #0284c7, var(--color-accent))',
-                  boxShadow: '0 0 10px var(--color-accent)'
+                  boxShadow: '0 0 10px var(--color-accent-glow)'
                 }}
               />
             </div>
@@ -793,179 +615,187 @@ export default function Activities({ activities = fallbackActivities }) {
 
       </div>
 
-      {/* Event Inspection Spec Modal Drawer */}
-      <AnimatePresence>
+      {/* Portal Modal outside SectionWrapper */}
+      <ModalPortal
+        isOpen={Boolean(inspectedAct)}
+        onClose={() => setInspectedAct(null)}
+        ariaLabel={inspectedAct ? `${inspectedAct.title} details` : 'Event details'}
+      >
         {inspectedAct && (() => {
           const modalImages = getActImages(inspectedAct);
-          const activePhoto = modalImages[modalPhotoIdx] || modalImages[0] || inspectedAct.img || '/tech2.JPG';
+          const safePhotoIdx = modalPhotoIdx < modalImages.length ? modalPhotoIdx : 0;
+          const activePhoto = modalImages[safePhotoIdx] || '/tech2.JPG';
 
           return (
-            <div 
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl" 
-              style={{ background: 'rgba(0,0,0,0.75)' }}
-              onClick={() => setInspectedAct(null)}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 18 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-4 relative overflow-y-auto font-mono shadow-2xl max-h-[90vh] custom-scrollbar"
+              style={{
+                border: '1px solid var(--color-border)',
+                background: 'var(--color-surface)',
+              }}
             >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-2xl rounded-3xl p-5 sm:p-6 space-y-4 relative overflow-hidden font-mono shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar"
+              <div
+                className="absolute inset-x-0 top-0 h-[2px]"
+                style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }}
+              />
+
+              <button
+                type="button"
+                onClick={() => setInspectedAct(null)}
+                aria-label="Close event details"
+                className="absolute top-4 right-4 p-2 rounded-full hover:opacity-85 transition-opacity cursor-pointer shadow-md z-30 touch-target-exempt"
                 style={{
+                  background: 'var(--color-surface-2)',
                   border: '1px solid var(--color-border)',
-                  background: 'var(--color-surface)',
+                  color: 'var(--color-text)',
                 }}
               >
-                {/* Top Holographic Accent Line */}
-                <div 
-                  className="absolute inset-x-0 top-0 h-[2px]" 
-                  style={{ background: 'linear-gradient(to right, transparent, var(--color-accent), transparent)' }} 
-                />
+                <X className="w-4 h-4" />
+              </button>
 
-                <button
-                  onClick={() => setInspectedAct(null)}
-                  className="absolute top-4 right-4 p-2 rounded-full hover:opacity-85 transition-opacity cursor-pointer shadow-md z-30"
+              <div className="space-y-2">
+                <div className="relative w-full h-56 sm:h-64 rounded-2xl overflow-hidden bg-black/50 shadow-inner" style={{ border: '1px solid var(--color-border)' }}>
+                  <img
+                    src={activePhoto}
+                    alt={`${inspectedAct.title} photo ${safePhotoIdx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
+                    className="w-full h-full object-cover transition-all duration-300"
+                  />
+
+                  {modalImages.length > 1 && (
+                    <>
+                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold font-mono shadow-md backdrop-blur-md flex items-center gap-1.5" style={{ background: 'rgba(0,0,0,0.72)', color: '#38bdf8', border: '1px solid rgba(255,255,255,0.15)' }}>
+                        <Images className="w-3.5 h-3.5" />
+                        <span>{safePhotoIdx + 1} / {modalImages.length} Photos</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalPhotoIdx((prev) => (prev - 1 + modalImages.length) % modalImages.length);
+                        }}
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 shadow-lg cursor-pointer transition-transform active:scale-90 touch-target-exempt"
+                        aria-label="Previous photo"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalPhotoIdx((prev) => (prev + 1) % modalImages.length);
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 shadow-lg cursor-pointer transition-transform active:scale-90 touch-target-exempt"
+                        aria-label="Next photo"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {modalImages.length > 1 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+                    {modalImages.map((imgUrl, i) => {
+                      const isCurrentPhoto = i === safePhotoIdx;
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setModalPhotoIdx(i)}
+                          aria-label={`Select photo ${i + 1}`}
+                          className="relative w-16 h-12 rounded-xl overflow-hidden flex-shrink-0 transition-all duration-200 cursor-pointer shadow-sm touch-target-exempt"
+                          style={{
+                            border: isCurrentPhoto ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
+                            opacity: isCurrentPhoto ? 1 : 0.65,
+                          }}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`Thumbnail ${i + 1}`}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => { e.currentTarget.src = '/tech2.JPG'; }}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3 pt-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs px-3 py-1 rounded-full font-bold shadow-sm" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
+                    {inspectedAct.category}
+                  </span>
+                  <span className="text-xs font-mono" style={{ color: 'var(--color-text-muted)' }}>
+                    Tenure: {inspectedAct.year || '2023 - Present'}
+                  </span>
+                  {inspectedAct.tag && (
+                    <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase" style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}>
+                      {inspectedAct.tag}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold leading-snug font-sans" style={{ color: 'var(--color-text)' }}>
+                    {inspectedAct.title}
+                  </h2>
+                  <p className="text-xs font-semibold font-sans pt-0.5" style={{ color: 'var(--color-accent)' }}>
+                    Role: {inspectedAct.role}
+                  </p>
+                </div>
+
+                <div
+                  className="p-4 rounded-2xl space-y-1 shadow-sm"
                   style={{
                     background: 'var(--color-surface-2)',
                     border: '1px solid var(--color-border)',
-                    color: 'var(--color-text)',
+                    borderLeft: '4px solid var(--color-accent)',
                   }}
                 >
-                  <X className="w-4 h-4" />
+                  <span className="text-xs font-bold block" style={{ color: 'var(--color-accent)' }}>FULL EVENT DETAILS & IMPACT:</span>
+                  <p className="text-xs leading-relaxed font-sans" style={{ color: 'var(--color-text-muted)' }}>
+                    {inspectedAct.desc || inspectedAct.description}
+                  </p>
+                </div>
+
+                {inspectedAct.impact && (
+                  <div className="p-3 rounded-xl text-xs flex items-center gap-2 shadow-inner" style={{ background: 'rgb(var(--color-accent-rgb) / 0.1)', color: 'var(--color-accent)', border: '1px solid var(--color-border-accent)' }}>
+                    <TrendingUp className="w-4 h-4 flex-shrink-0" />
+                    <span className="font-bold">{inspectedAct.impact}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-3 flex justify-end gap-2" style={{ borderTop: '1px solid var(--color-border)' }}>
+                <button
+                  type="button"
+                  onClick={() => setInspectedAct(null)}
+                  className="px-5 py-2 rounded-xl font-bold text-xs hover:opacity-90 transition-opacity cursor-pointer shadow-md"
+                  style={{
+                    background: 'var(--color-accent)',
+                    color: 'var(--color-accent-contrast)',
+                  }}
+                >
+                  Close Inspection
                 </button>
-
-                {/* Event Multi-Image Banner & Gallery Viewer */}
-                <div className="space-y-2">
-                  <div className="relative w-full h-56 sm:h-64 rounded-2xl overflow-hidden bg-black/50 shadow-inner group" style={{ border: '1px solid var(--color-border)' }}>
-                    <img 
-                      src={activePhoto} 
-                      alt={`${inspectedAct.title} photo ${modalPhotoIdx + 1}`} 
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-all duration-300" 
-                    />
-
-                    {/* Multi-Photo Counter Badge */}
-                    {modalImages.length > 1 && (
-                      <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold font-mono shadow-md backdrop-blur-md flex items-center gap-1.5" style={{ background: 'rgba(0,0,0,0.7)', color: 'var(--color-accent)', border: '1px solid rgba(255,255,255,0.15)' }}>
-                        <Images className="w-3.5 h-3.5" />
-                        <span>{modalPhotoIdx + 1} / {modalImages.length} Photos</span>
-                      </div>
-                    )}
-
-                    {/* Prev / Next Photo Overlay Buttons */}
-                    {modalImages.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setModalPhotoIdx((prev) => (prev - 1 + modalImages.length) % modalImages.length);
-                          }}
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 shadow-lg cursor-pointer transition-transform active:scale-90"
-                          aria-label="Previous photo"
-                        >
-                          <ChevronLeft className="w-4 h-4" />
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setModalPhotoIdx((prev) => (prev + 1) % modalImages.length);
-                          }}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 shadow-lg cursor-pointer transition-transform active:scale-90"
-                          aria-label="Next photo"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
-                  </div>
-
-                  {/* Horizontal Thumbnail Strip Preview */}
-                  {modalImages.length > 1 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-                      {modalImages.map((imgUrl, i) => {
-                        const isCurrentPhoto = i === modalPhotoIdx;
-                        return (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => setModalPhotoIdx(i)}
-                            className="relative w-16 h-12 rounded-xl overflow-hidden flex-shrink-0 transition-all duration-200 cursor-pointer shadow-sm"
-                            style={{
-                              border: isCurrentPhoto ? '2px solid var(--color-accent)' : '1px solid var(--color-border)',
-                              opacity: isCurrentPhoto ? 1 : 0.6,
-                              transform: isCurrentPhoto ? 'scale(1.05)' : 'scale(1)',
-                              boxShadow: isCurrentPhoto ? '0 0 10px var(--color-accent)' : 'none'
-                            }}
-                          >
-                            <img src={imgUrl} alt={`Thumbnail ${i + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-3 pt-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs px-3 py-1 rounded-full font-bold shadow-sm" style={{ background: 'var(--color-surface-2)', color: 'var(--color-accent)', border: '1px solid var(--color-border)' }}>
-                      {inspectedAct.category}
-                    </span>
-                    <span className="text-xs font-mono" style={{ color: 'var(--color-text-muted)' }}>
-                      Tenure: {inspectedAct.year || "2023 - Present"}
-                    </span>
-                    {inspectedAct.tag && (
-                      <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase" style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}>
-                        {inspectedAct.tag}
-                      </span>
-                    )}
-                  </div>
-
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold leading-snug font-sans" style={{ color: 'var(--color-text)' }}>
-                      {inspectedAct.title}
-                    </h2>
-                    <p className="text-xs font-semibold font-sans pt-0.5" style={{ color: 'var(--color-accent)' }}>
-                      Role: {inspectedAct.role}
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-2xl space-y-1 shadow-sm" style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderLeft: '4px solid var(--color-accent)' }}>
-                    <span className="text-xs font-bold block" style={{ color: 'var(--color-accent)' }}>FULL EVENT DETAILS & IMPACT:</span>
-                    <p className="text-xs leading-relaxed font-sans" style={{ color: 'var(--color-text-muted)' }}>
-                      {inspectedAct.desc || inspectedAct.description}
-                    </p>
-                  </div>
-
-                  {inspectedAct.impact && (
-                    <div className="p-3 rounded-xl text-xs flex items-center gap-2 shadow-inner" style={{ background: 'rgba(56, 189, 248, 0.1)', color: 'var(--color-accent)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-                      <TrendingUp className="w-4 h-4 flex-shrink-0" />
-                      <span className="font-bold">{inspectedAct.impact}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 flex justify-end gap-2" style={{ borderTop: '1px solid var(--color-border)' }}>
-                  <button
-                    onClick={() => setInspectedAct(null)}
-                    className="px-5 py-2 rounded-xl font-bold text-xs hover:opacity-90 transition-all cursor-pointer shadow-md"
-                    style={{
-                      background: 'var(--color-accent)',
-                      color: '#000',
-                    }}
-                  >
-                    Close Inspection
-                  </button>
-                </div>
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           );
         })()}
-      </AnimatePresence>
-
+      </ModalPortal>
     </SectionWrapper>
   );
 }
